@@ -11,6 +11,9 @@ class BlogPost:
         print(f"Content: {self.content}")
         print(f"Tags: {', '.join(self.tags)}")
 
+    def has_tag(self, tag):
+        return tag in self.tags
+
 class Comment:
     def __init__(self, author, text):
         self.author = author
