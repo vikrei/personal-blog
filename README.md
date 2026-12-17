@@ -84,6 +84,27 @@ At this stage, the database is separate from the Flask
 application. Python database integration will be added next.
 
 
+## Python Database Module
+
+The project includes a separate `database.py` module for working with SQLite.
+
+It supports CRUD operations for blog posts and comments, as well as retrieving posts, comments and tags.
+
+SQL queries use parameterised statements to reduce the risk of SQL injection.
+
+## Database Testing
+
+Automated database tests are stored in `test_database.py`.
+
+The tests use temporary SQLite databases, so the main blog database is not modified.
+
+To run all tests:
+
+    python3 -m unittest discover -v
+
+The database module is not connected to the Flask application yet. This will be done in the next stage.
+
+
 ## Project Structure
 
 - `app.py` - Main Flask application and routes.
@@ -98,6 +119,8 @@ application. Python database integration will be added next.
 - `modules.py` - BlogPost and Comment classes.
 - `python-practice.py` - Python fundamentals practice.
 - `test_blog.py` - Automated Python tests.
+- `database.py` - SQLite database functions and CRUD operations.
+- `test_database.py` - Automated database tests.
 - `practice/` - Server-side learning exercises.
   - `socket_server.py` - Basic socket and HTTP server practice.
 - `backend-plan.md` - Planned backend routes and data structure.
