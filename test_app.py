@@ -93,6 +93,46 @@ class TestFlaskDatabase(unittest.TestCase):
             response.data
         )
 
+    def test_post_not_found(self):
+        response = self.client.get("/posts/9999")
+        self.assertEqual(response.status_code, 404)
+
+    def test_empty_post_not_saved(self):
+        before = len(database.get_all_posts())
+
+        response = self.client.post(
+            "/posts/new",
+            data={
+                "post-title": "",
+                "post-body": "",
+                "post-tags": ""
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            len(database.get_all_posts()),
+            before
+        )
+
+    def test_empty_comment_not_saved(self):
+        before = len(database.get_comments(1))
+
+        response = self.client.post(
+            "/posts/1/comments",
+            data={
+                "comment-title": "",
+                "comment-text": ""
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            len(database.get_comments(1)),
+            before
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()
