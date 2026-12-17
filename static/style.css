@@ -197,6 +197,21 @@ footer {
     margin-bottom: 24px;
 }
 
+.post-actions {
+    margin-top: 32px;
+}
+
+.delete-button {
+    border-color: #a6423a;
+    color: #a6423a;
+}
+
+.delete-button:hover {
+    border-color: #a6423a;
+    background-color: #a6423a;
+    color: var(--surface);
+}
+
 .comments-section {
     max-width: 760px;
     margin: 90px auto 0;
