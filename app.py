@@ -1,83 +1,148 @@
 
-from flask import Flask, render_template, abort
+from datetime import date
+
+from flask import (
+    Flask,
+    abort,
+    redirect,
+    render_template,
+    request,
+    url_for
+)
+
+import database
+
 
 app = Flask(__name__)
 
 
-# Temporary example data.
-# Later these posts will be stored in SQLite.
+# Convert a database row into data for Jinja2
+def prepare_post(row):
+    post_data = dict(row)
 
-posts = [
-    {
-        "id": 1,
-        "title": "Learning to Slow Down",
-        "date": "October 18, 2026",
-        "excerpt": "Sometimes productivity is not about doing more, but about giving yourself enough space to think.",
-        "tags": ["Life", "Thoughts"],
-        "body": [
-            "Sometimes productivity is not about doing more, but about giving yourself enough space to think.",
-            "I used to think that a good day had to be filled with tasks, plans and visible progress. If I slowed down, it felt like I was wasting time.",
-            "Lately I have started to notice that some of my best ideas appear when I am not actively trying to be productive. A quiet walk, making coffee, or just sitting without doing anything can sometimes create more clarity than another hour in front of a screen."
-        ],
-        "comments": [
-            {
-                "title": "This really resonated with me",
-                "date": "October 18, 2026",
-                "text": "I have been trying to remind myself of the same thing lately. Rest is sometimes part of the work too."
-            },
-            {
-                "title": "A good reminder",
-                "date": "October 19, 2026",
-                "text": "It is easy to forget this when everything around us feels so fast."
-            }
-        ]
-    },
-    {
-        "id": 2,
-        "title": "Why I Started Keeping Notes Again",
-        "date": "October 12, 2026",
-        "excerpt": "I stopped trying to make every note useful and started writing down small things I simply did not want to forget.",
-        "tags": ["Writing", "Memory"],
-        "body": [
-            "I stopped trying to make every note useful and started writing down small things I simply did not want to forget."
-        ],
-        "comments": []
-    },
-    {
-        "id": 3,
-        "title": "Making Things Without a Plan",
-        "date": "October 5, 2026",
-        "excerpt": "Not every project needs to begin with a perfect idea. Sometimes the interesting part is discovering it while working.",
-        "tags": ["Creativity", "Projects"],
-        "body": [
-            "Not every project needs to begin with a perfect idea. Sometimes the interesting part is discovering it while working."
-        ],
-        "comments": []
-    }
-]
+    post_data["date"] = row["published_at"]
+    post_data["tags"] = [
+        tag["name"]
+        for tag in database.get_tags(row["id"])
+    ]
+
+    return post_data
 
 
+# Homepage and optional tag filtering
 @app.route("/")
 def home():
+    selected_tag = request.args.get("tag", "").strip()
+
+    if selected_tag:
+        rows = database.get_posts_by_tag(selected_tag)
+    else:
+        rows = database.get_all_posts()
+
+    posts = [prepare_post(row) for row in rows]
+
     return render_template(
         "index.html",
         featured_heading="A small corner of the internet.",
-        posts=posts
+        posts=posts,
+        selected_tag=selected_tag
     )
 
 
+# Individual blog post
 @app.route("/posts/<int:post_id>")
 def post(post_id):
-    for blog_post in posts:
-        if blog_post["id"] == post_id:
-            return render_template(
-                "post.html",
-                post=blog_post
-            )
+    row = database.get_post(post_id)
 
-    abort(404)
+    if row is None:
+        abort(404)
+
+    post_data = prepare_post(row)
+
+    post_data["body"] = [
+        paragraph.strip()
+        for paragraph in row["content"].split("\n\n")
+        if paragraph.strip()
+    ]
+
+    post_data["comments"] = [
+        {
+            "title": comment["title"],
+            "date": comment["created_at"],
+            "text": comment["text"]
+        }
+        for comment in database.get_comments(post_id)
+    ]
+
+    return render_template("post.html", post=post_data)
 
 
-@app.route("/posts/new")
+# Delete a blog post and its related comments and tags
+@app.route("/posts/<int:post_id>/delete", methods=["POST"])
+def delete_post(post_id):
+    if database.get_post(post_id) is None:
+        abort(404)
+
+    database.delete_post(post_id)
+    return redirect(url_for("home"))
+
+
+# Display form and save new blog post
+@app.route("/posts/new", methods=["GET", "POST"])
 def create_post():
+    if request.method == "POST":
+        title = request.form.get("post-title", "").strip()
+        content = request.form.get("post-body", "").strip()
+        raw_tags = request.form.get("post-tags", "")
+
+        if not title or not content:
+            return render_template(
+                "create-post.html",
+                error="Please enter a title and post content."
+            ), 400
+
+        excerpt = content[:160]
+
+        post_id = database.create_post(
+            title,
+            content,
+            excerpt,
+            date.today().isoformat()
+        )
+
+        tags = list(dict.fromkeys(
+            tag.strip()
+            for tag in raw_tags.split(",")
+            if tag.strip()
+        ))
+
+        database.save_post_tags(post_id, tags)
+
+        return redirect(url_for("post", post_id=post_id))
+
     return render_template("create-post.html")
+
+
+# Save a new comment
+@app.route(
+    "/posts/<int:post_id>/comments",
+    methods=["POST"]
+)
+def add_comment(post_id):
+    if database.get_post(post_id) is None:
+        abort(404)
+
+    title = request.form.get("comment-title", "").strip()
+    text = request.form.get("comment-text", "").strip()
+
+    if not title or not text:
+        abort(400, description="Comment title and text are required.")
+
+    database.create_comment(
+        post_id,
+        title,
+        text,
+        date.today().isoformat()
+    )
+
+    return redirect(url_for("post", post_id=post_id))
