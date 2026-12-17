@@ -13,6 +13,13 @@ if (postForm) {
     postForm.addEventListener("submit", (event) => {
         event.preventDefault();
 
-        alert("Post created successfully!");
+        alert("This is a frontend preview. Posts will be saved when the backend is implemented.");
+    });
+}
+
+if (commentForm) {
+    commentForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        alert("Comments will be saved when the backend is implemented.");
     });
 }

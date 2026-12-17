@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learning to Slow Down</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
@@ -14,14 +14,14 @@
         <h1>Personal Blog</h1>
 
         <nav>
-            <a href="index.html">Home</a>
-            <a href="create-post.html">Create Post</a>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('create_post') }}">Create Post</a>
         </nav>
     </header>
 
     <main>
         <article class="single-post">
-            <a class="back-link" href="index.html">← Back to all posts</a>
+            <a class="back-link" href="{{ url_for('home') }}">← Back to all posts</a>
 
             <p class="post-date">October 18, 2026</p>
 
@@ -110,6 +110,6 @@
         <p>Personal Blog © 2026</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
