@@ -1,115 +1,72 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learning to Slow Down</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% extends "base.html" %}
 
-<body>
+{% block title %}{{ post.title }}{% endblock %}
 
-    <header>
-        <h1>Personal Blog</h1>
+{% block content %}
+<article class="single-post">
+    <a class="back-link" href="{{ url_for('home') }}">
+        ← Back to all posts
+    </a>
 
-        <nav>
-            <a href="{{ url_for('home') }}">Home</a>
-            <a href="{{ url_for('create_post') }}">Create Post</a>
-        </nav>
-    </header>
+    <p class="post-date">{{ post.date }}</p>
 
-    <main>
-        <article class="single-post">
-            <a class="back-link" href="{{ url_for('home') }}">← Back to all posts</a>
+    <h2>{{ post.title }}</h2>
 
-            <p class="post-date">October 18, 2026</p>
+    <div class="tags">
+        {% for tag in post.tags %}
+        <a href="#">{{ tag }}</a>
+        {% endfor %}
+    </div>
 
-            <h2>Learning to Slow Down</h2>
+    <div class="post-body">
+        {% for paragraph in post.body %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+    </div>
 
-            <div class="tags">
-                <a href="#">Life</a>
-                <a href="#">Thoughts</a>
-            </div>
+    <!-- Post editing will be added later. -->
+</article>
 
-            <div class="post-body">
-                <p>
-                    Sometimes productivity is not about doing more,
-                    but about giving yourself enough space to think.
-                </p>
+<section class="comments-section">
+    <div class="section-heading">
+        <h2>Comments</h2>
 
-                <p>
-                    I used to think that a good day had to be filled with tasks,
-                    plans and visible progress. If I slowed down, it felt like I
-                    was wasting time.
-                </p>
+        <button id="toggle-comment-form" type="button">
+            Add Comment
+        </button>
+    </div>
 
-                <p>
-                    Lately I have started to notice that some of my best ideas
-                    appear when I am not actively trying to be productive.
-                    A quiet walk, making coffee, or just sitting without doing
-                    anything can sometimes create more clarity than another
-                    hour in front of a screen.
-                </p>
-            </div>
+    {% for comment in post.comments %}
+    <article class="comment">
+        <h3>{{ comment.title }}</h3>
+        <p class="post-date">{{ comment.date }}</p>
+        <p>{{ comment.text }}</p>
+    </article>
+    {% else %}
+    <p>No comments yet.</p>
+    {% endfor %}
 
-            <a class="edit-link" href="create-post.html">Edit post</a>
-        </article>
+    <form id="comment-form" class="comment-form hidden">
+        <h3>Add a Comment</h3>
 
-        <section class="comments-section">
-            <div class="section-heading">
-                <h2>Comments</h2>
+        <label for="comment-title">Title</label>
+        <input
+            type="text"
+            id="comment-title"
+            name="comment-title"
+            required
+        >
 
-                <button id="toggle-comment-form" type="button">
-                    Add Comment
-                </button>
-            </div>
+        <label for="comment-text">Comment</label>
+        <textarea
+            id="comment-text"
+            name="comment-text"
+            rows="5"
+            required
+        ></textarea>
 
-            <article class="comment">
-                <h3>This really resonated with me</h3>
-                <p class="post-date">October 18, 2026</p>
-                <p>
-                    I have been trying to remind myself of the same thing lately.
-                    Rest is sometimes part of the work too.
-                </p>
-            </article>
-
-            <article class="comment">
-                <h3>A good reminder</h3>
-                <p class="post-date">October 19, 2026</p>
-                <p>
-                    It is easy to forget this when everything around us feels so fast.
-                </p>
-            </article>
-
-            <form id="comment-form" class="comment-form hidden">
-                <h3>Add a Comment</h3>
-
-                <label for="comment-title">Title</label>
-                <input
-                    type="text"
-                    id="comment-title"
-                    name="comment-title"
-                    required
-                >
-
-                <label for="comment-text">Comment</label>
-                <textarea
-                    id="comment-text"
-                    name="comment-text"
-                    rows="5"
-                    required
-                ></textarea>
-
-                <button type="submit">Post Comment</button>
-            </form>
-        </section>
-    </main>
-
-    <footer>
-        <p>Personal Blog © 2026</p>
-    </footer>
-
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+        <button type="submit">Post Comment</button>
+    </form>
+</section>
+{% endblock %}
