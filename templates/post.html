@@ -15,7 +15,7 @@
 
     <div class="tags">
         {% for tag in post.tags %}
-        <a href="#">{{ tag }}</a>
+        <a href="{{ url_for('home', tag=tag) }}">{{ tag }}</a>
         {% endfor %}
     </div>
 
@@ -25,7 +25,14 @@
         {% endfor %}
     </div>
 
-    <!-- Post editing will be added later. -->
+    <form
+        class="post-actions"
+        method="POST"
+        action="{{ url_for('delete_post', post_id=post.id) }}"
+        onsubmit="return confirm('Delete this post? This action cannot be undone.');"
+    >
+        <button class="delete-button" type="submit">Delete Post</button>
+    </form>
 </article>
 
 <section class="comments-section">
@@ -47,7 +54,12 @@
     <p>No comments yet.</p>
     {% endfor %}
 
-    <form id="comment-form" class="comment-form hidden">
+    <form
+    id="comment-form"
+    class="comment-form hidden"
+    method="POST"
+    action="{{ url_for('add_comment', post_id=post.id) }}"
+    >
         <h3>Add a Comment</h3>
 
         <label for="comment-title">Title</label>

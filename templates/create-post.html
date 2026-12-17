@@ -8,7 +8,15 @@
     <p class="eyebrow">New entry</p>
     <h2>Create a New Post</h2>
 
-    <form id="post-form">
+    {% if error %}
+    <p class="form-help">{{ error }}</p>
+    {% endif %}
+    
+    <form
+    id="post-form"
+    method="POST"
+    action="{{ url_for('create_post') }}"
+    >
         <label for="post-title">Title</label>
         <input
             type="text"
