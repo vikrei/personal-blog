@@ -53,6 +53,36 @@ The frontend is now served through Flask using Jinja2 templates.
 New posts and comments are not stored yet.
 
 
+## SQLite Database Setup
+
+The project uses SQLite for storing blog posts, comments and tags.
+
+The database structure and example data are defined in
+`database/setup.sql`.
+
+To create the local database, open the project folder
+in a terminal and run:
+
+    sqlite3 blog.db
+
+Inside SQLite, execute:
+
+    .read database/setup.sql
+
+To check the tables:
+
+    .tables
+
+To exit:
+
+    .quit
+
+The generated `blog.db` file is excluded from Git.
+It can be recreated using the SQL setup file.
+
+At this stage, the database is separate from the Flask
+application. Python database integration will be added next.
+
 
 ## Project Structure
 
