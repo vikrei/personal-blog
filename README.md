@@ -18,6 +18,11 @@ At this stage, the project includes a basic frontend built with HTML, CSS and Ja
 
 The forms are currently frontend prototypes. New posts and comments are not saved yet.
 
+The homepage now uses Jinja2 to display example posts stored in Python. Each post has its own URL and can display its title, date, tags, content and comments.
+
+The HTML templates use inheritance through `base.html`, which contains the shared page layout, navigation and static file links.
+
+The data is still temporary and stored in `app.py`. SQLite and saving form submissions will be implemented later.
 
 ## How to Run
 
@@ -53,6 +58,7 @@ New posts and comments are not stored yet.
 
 - `app.py` - Main Flask application and routes.
 - `templates/` - HTML templates rendered by Flask.
+  - `base.html` - Shared HTML layout used by other templates.
   - `index.html` - Homepage with example blog posts.
   - `post.html` - Individual blog post page.
   - `create-post.html` - Form for creating new posts.
