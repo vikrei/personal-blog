@@ -18,20 +18,52 @@ At this stage, the project includes a basic frontend built with HTML, CSS and Ja
 
 The forms are currently frontend prototypes. New posts and comments are not saved yet.
 
+
 ## How to Run
 
-1. Download or clone this repository.
-2. Open the project folder in Visual Studio Code.
-3. Open `index.html` in a browser, or use the Live Server extension in VS Code.
+1. Download or clone the repository.
+2. Open the project folder in VS Code.
+3. Create and activate a Python virtual environment:
 
-No additional packages are required to view the current frontend.
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+4. Install the required packages:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+5. Start the Flask development server:
+
+   ```bash
+   python -m flask --app app run --debug --port 5001
+   ```
+
+6. Open http://127.0.0.1:5001/ in a browser.
+
+The frontend is now served through Flask using Jinja2 templates.
+New posts and comments are not stored yet.
+
+
 
 ## Project Structure
 
-- `index.html` - Homepage with example blog posts.
-- `post.html` - Individual blog post page.
-- `create-post.html` - Form for creating a new post.
-- `style.css` - Website styling.
-- `script.js` - Basic frontend interactivity.
-- `python-practice.py` - Python fundamentals practice.
+- `app.py` - Main Flask application and routes.
+- `templates/` - HTML templates rendered by Flask.
+  - `index.html` - Homepage with example blog posts.
+  - `post.html` - Individual blog post page.
+  - `create-post.html` - Form for creating new posts.
+- `static/` - Static frontend files.
+  - `style.css` - Website styling.
+  - `script.js` - JavaScript interactivity.
 - `modules.py` - BlogPost and Comment classes.
+- `python-practice.py` - Python fundamentals practice.
+- `test_blog.py` - Automated Python tests.
+- `practice/` - Server-side learning exercises.
+  - `socket_server.py` - Basic socket and HTTP server practice.
+- `backend-plan.md` - Planned backend routes and data structure.
+- `requirements.txt` - Python packages required for the project.
+- `README.md` - Project documentation.
