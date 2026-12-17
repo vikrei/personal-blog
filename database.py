@@ -161,3 +161,35 @@ def delete_comment(comment_id):
         "DELETE FROM comments WHERE id = ?",
         (comment_id,)
     )
+
+def save_post_tags(post_id, tag_names):
+    connection = get_connection()
+
+    try:
+        for name in tag_names:
+            connection.execute(
+                "INSERT OR IGNORE INTO tags (name) VALUES (?)",
+                (name,)
+            )
+
+            tag = connection.execute(
+                "SELECT id FROM tags WHERE name = ?",
+                (name,)
+            ).fetchone()
+
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO post_tags (post_id, tag_id)
+                VALUES (?, ?)
+                """,
+                (post_id, tag["id"])
+            )
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
