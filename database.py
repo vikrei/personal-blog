@@ -1,0 +1,163 @@
+import sqlite3
+from pathlib import Path
+
+
+DB_PATH = Path(__file__).with_name("blog.db")
+
+
+def get_connection():
+    connection = sqlite3.connect(DB_PATH)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+def _fetch_all(query, parameters=()):
+    connection = get_connection()
+
+    try:
+        return connection.execute(query, parameters).fetchall()
+    finally:
+        connection.close()
+
+
+def _fetch_one(query, parameters=()):
+    connection = get_connection()
+
+    try:
+        return connection.execute(query, parameters).fetchone()
+    finally:
+        connection.close()
+
+
+def _write(query, parameters=(), return_id=False):
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(query, parameters)
+        connection.commit()
+
+        if return_id:
+            return cursor.lastrowid
+
+        return cursor.rowcount
+
+    finally:
+        connection.close()
+
+#######################################
+# READ operations
+#######################################
+
+def get_all_posts():
+    return _fetch_all(
+        "SELECT * FROM posts ORDER BY published_at DESC, id DESC"
+    )
+
+
+def get_post(post_id):
+    return _fetch_one(
+        "SELECT * FROM posts WHERE id = ?",
+        (post_id,)
+    )
+
+
+def get_comments(post_id):
+    return _fetch_all(
+        """
+        SELECT * FROM comments
+        WHERE post_id = ?
+        ORDER BY created_at, id
+        """,
+        (post_id,)
+    )
+
+
+def get_tags(post_id):
+    return _fetch_all(
+        """
+        SELECT tags.name
+        FROM tags
+        JOIN post_tags ON post_tags.tag_id = tags.id
+        WHERE post_tags.post_id = ?
+        ORDER BY tags.name
+        """,
+        (post_id,)
+    )
+
+
+def get_posts_by_tag(tag_name):
+    return _fetch_all(
+        """
+        SELECT posts.*
+        FROM posts
+        JOIN post_tags ON post_tags.post_id = posts.id
+        JOIN tags ON tags.id = post_tags.tag_id
+        WHERE tags.name = ?
+        ORDER BY posts.published_at DESC, posts.id DESC
+        """,
+        (tag_name,)
+    )
+
+#######################################
+# CREATE, UPDATE and DELETE blog posts
+#######################################
+
+def create_post(title, content, excerpt, published_at):
+    return _write(
+        """
+        INSERT INTO posts (title, content, excerpt, published_at)
+        VALUES (?, ?, ?, ?)
+        """,
+        (title, content, excerpt, published_at),
+        return_id=True
+    )
+
+
+def update_post(post_id, title, content, excerpt, updated_at):
+    return _write(
+        """
+        UPDATE posts
+        SET title = ?, content = ?, excerpt = ?, updated_at = ?
+        WHERE id = ?
+        """,
+        (title, content, excerpt, updated_at, post_id)
+    )
+
+
+def delete_post(post_id):
+    return _write(
+        "DELETE FROM posts WHERE id = ?",
+        (post_id,)
+    )
+
+#######################################
+# CREATE, UPDATE and DELETE comments
+#######################################
+
+def create_comment(post_id, title, text, created_at):
+    return _write(
+        """
+        INSERT INTO comments (post_id, title, text, created_at)
+        VALUES (?, ?, ?, ?)
+        """,
+        (post_id, title, text, created_at),
+        return_id=True
+    )
+
+
+def update_comment(comment_id, title, text):
+    return _write(
+        """
+        UPDATE comments
+        SET title = ?, text = ?
+        WHERE id = ?
+        """,
+        (title, text, comment_id)
+    )
+
+
+def delete_comment(comment_id):
+    return _write(
+        "DELETE FROM comments WHERE id = ?",
+        (comment_id,)
+    )
