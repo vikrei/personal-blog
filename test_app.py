@@ -1,0 +1,98 @@
+
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+import database
+from app import app
+
+
+class TestFlaskDatabase(unittest.TestCase):
+
+    def setUp(self):
+        self.temp_folder = tempfile.TemporaryDirectory()
+
+        self.original_path = database.DB_PATH
+        database.DB_PATH = (
+            Path(self.temp_folder.name) / "test_blog.db"
+        )
+
+        setup_file = (
+            Path(__file__).parent / "database" / "setup.sql"
+        )
+
+        connection = sqlite3.connect(database.DB_PATH)
+
+        try:
+            connection.executescript(
+                setup_file.read_text(encoding="utf-8")
+            )
+        finally:
+            connection.close()
+
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    def tearDown(self):
+        database.DB_PATH = self.original_path
+        self.temp_folder.cleanup()
+
+    def test_homepage(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b"Learning to Slow Down",
+            response.data
+        )
+
+    def test_create_post(self):
+        response = self.client.post(
+            "/posts/new",
+            data={
+                "post-title": "New Test Post",
+                "post-body": "This is a new post.",
+                "post-tags": "Life, Testing"
+            },
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"New Test Post", response.data)
+
+        posts = database.get_all_posts()
+        self.assertEqual(len(posts), 4)
+
+    def test_add_comment(self):
+        response = self.client.post(
+            "/posts/1/comments",
+            data={
+                "comment-title": "New Comment",
+                "comment-text": "This is a test comment."
+            },
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"New Comment", response.data)
+
+        comments = database.get_comments(1)
+        self.assertEqual(len(comments), 3)
+
+    def test_tag_filter(self):
+        response = self.client.get("/?tag=Life")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b"Learning to Slow Down",
+            response.data
+        )
+        self.assertNotIn(
+            b"Why I Started Keeping Notes Again",
+            response.data
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
