@@ -80,9 +80,6 @@ To exit:
 The generated `blog.db` file is excluded from Git.
 It can be recreated using the SQL setup file.
 
-At this stage, the database is separate from the Flask
-application. Python database integration will be added next.
-
 
 ## Python Database Module
 
@@ -105,6 +102,47 @@ To run all tests:
 The database module is not connected to the Flask application yet. This will be done in the next stage.
 
 
+## Flask and SQLite Integration
+
+The Flask application now uses SQLite to store and retrieve blog posts and comments.
+
+The database logic is separated into `database.py`, while `app.py` handles HTTP requests and renders Jinja2 templates.
+
+### Current Features
+
+- Display blog posts from SQLite on the homepage.
+- Open individual posts with their comments and tags.
+- Create new blog posts.
+- Add comments to existing posts.
+- Filter posts by tags.
+- Keep saved data after restarting the server.
+
+### Running the Application
+
+After installing the dependencies, create the database if it does not exist yet:
+
+    sqlite3 blog.db < database/setup.sql
+
+Run this setup command only once for a new database.
+
+Start the Flask development server:
+
+    python -m flask --app app run --debug --port 5001
+
+Open http://127.0.0.1:5001/ in a browser.
+
+### Testing
+
+Run all automated tests with:
+
+    python -m unittest discover -v
+
+The tests use temporary databases and do not modify the local blog.db file.
+
+### Future Improvements
+
+Post editing, deleting posts through the website, search and additional security checks will be implemented later.
+
 ## Project Structure
 
 - `app.py` - Main Flask application and routes.
@@ -121,6 +159,7 @@ The database module is not connected to the Flask application yet. This will be 
 - `test_blog.py` - Automated Python tests.
 - `database.py` - SQLite database functions and CRUD operations.
 - `test_database.py` - Automated database tests.
+- `test_app.py` - Flask and SQLite integration tests.
 - `practice/` - Server-side learning exercises.
   - `socket_server.py` - Basic socket and HTTP server practice.
 - `backend-plan.md` - Planned backend routes and data structure.
