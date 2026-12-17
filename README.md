@@ -5,24 +5,26 @@ This is my project for the PRO1002 Backend Essentials course at Oslo Nye Fagskol
 
 The goal is to create a personal blogging application where users can read posts and leave comments. The project is being developed step by step as I progress through the course.
 
+
 ## Current Progress
 
-At this stage, the project includes a basic frontend built with HTML, CSS and JavaScript.
+The application now uses Flask, Jinja2 and SQLite.
 
-- A homepage with example blog posts.
-- A separate page for reading a blog post (only one available right now)
-- Example comments and a form that can be shown or hidden.
-- A page with a form for creating new posts.
-- Basic responsive styling.
-- Separate Python files for practicing variables, classes and objects.
+Implemented features:
+- Display blog posts stored in SQLite.
+- Open individual blog posts with comments and tags.
+- Create new blog posts and comments.
+- Filter posts by tags.
+- Store data between server restarts.
+- Handle invalid form submissions and missing posts.
+- Run automated tests using Python's unittest module.
 
-The forms are currently frontend prototypes. New posts and comments are not saved yet.
+The database logic is separated into database.py.
+The SQL schema and example data are stored in database/setup.sql.
 
-The homepage now uses Jinja2 to display example posts stored in Python. Each post has its own URL and can display its title, date, tags, content and comments.
+Some final features, including post editing through the website
+and search, will be implemented in later stages.
 
-The HTML templates use inheritance through `base.html`, which contains the shared page layout, navigation and static file links.
-
-The data is still temporary and stored in `app.py`. SQLite and saving form submissions will be implemented later.
 
 ## How to Run
 
