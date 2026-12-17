@@ -2,3 +2,9 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Local SQLite database
+blog.db
+blog.db-journal
+blog.db-wal
+blog.db-shm
