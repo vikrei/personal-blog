@@ -173,6 +173,81 @@ class TestFlaskDatabase(unittest.TestCase):
                     len(response.data),
                     0
                 )
+    
+    def test_dynamic_post_count(self):
+        response = self.client.get("/")
+
+        self.assertIn(
+            b"Showing 3 posts",
+            response.data
+        )
+
+        database.create_post(
+            "Dynamic Test Post",
+            "This is another post.",
+            "Test excerpt",
+            "2026-12-18"
+        )
+
+        response = self.client.get("/")
+
+        self.assertIn(
+            b"Showing 4 posts",
+            response.data
+        )
+
+        self.assertIn(
+            b"Dynamic Test Post",
+            response.data
+        )
+
+    def test_dynamic_comment_count(self):
+        response = self.client.get("/posts/1")
+
+        self.assertIn(
+            b"Comments (2)",
+            response.data
+        )
+
+        database.create_comment(
+            1,
+            "Another Comment",
+            "Testing dynamic comments.",
+            "2026-12-18"
+        )
+
+        response = self.client.get("/posts/1")
+
+        self.assertIn(
+            b"Comments (3)",
+            response.data
+        )
+
+        self.assertIn(
+            b"Another Comment",
+            response.data
+        )
+
+    def test_empty_tag_template(self):
+        response = self.client.get(
+            "/?tag=DefinitelyNotExisting"
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200
+        )
+
+        self.assertIn(
+            b"Showing 0 posts",
+            response.data
+        )
+
+        self.assertIn(
+            b"No posts found for this tag.",
+            response.data
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
