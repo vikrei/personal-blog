@@ -131,8 +131,48 @@ class TestFlaskDatabase(unittest.TestCase):
             len(database.get_comments(1)),
             before
         )
+    
+    def test_create_post_page(self):
+        response = self.client.get("/posts/new")
 
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b'name="post-title"',
+            response.data
+        )
 
+    def test_navigation_links(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b'href="/posts/new"',
+            response.data
+        )
+        self.assertIn(
+            b'href="/static/style.css"',
+            response.data
+        )
+        self.assertIn(
+            b'src="/static/script.js"',
+            response.data
+        )
+
+    def test_static_files(self):
+        for filename in ("style.css", "script.js"):
+            with self.subTest(filename=filename):
+                response = self.client.get(
+                    f"/static/{filename}"
+                )
+
+                self.assertEqual(
+                    response.status_code,
+                    200
+                )
+                self.assertGreater(
+                    len(response.data),
+                    0
+                )
 
 if __name__ == "__main__":
     unittest.main()
