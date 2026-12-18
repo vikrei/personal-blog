@@ -409,6 +409,23 @@ class TestFlaskDatabase(unittest.TestCase):
             b"Why does this matter?",
             response.data
         )
-        
+
+    def test_guidelines_page(self):
+        response = self.client.get("/guidelines")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Your privacy", response.data)
+        self.assertIn(b"Respectful comments", response.data)
+        self.assertIn(b"Copyright", response.data)
+
+    def test_guidelines_link_in_footer(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b'href="/guidelines"',
+            response.data
+        )
+
 if __name__ == "__main__":
     unittest.main()
