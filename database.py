@@ -1,14 +1,46 @@
 import sqlite3
 from pathlib import Path
+from threading import Lock
 
 
 DB_PATH = Path(__file__).with_name("blog.db")
+_image_schema_ready = set()
+_database_init_lock = Lock()
+
+
+def _initialize_database_if_missing():
+    with _database_init_lock:
+        if DB_PATH.exists():
+            return
+
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        setup_file = Path(__file__).parent / "database" / "setup.sql"
+        connection = sqlite3.connect(DB_PATH)
+        try:
+            connection.executescript(setup_file.read_text(encoding="utf-8"))
+        finally:
+            connection.close()
 
 
 def get_connection():
+    _initialize_database_if_missing()
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
+
+    # Add the image column to existing local databases on first use.
+    db_key = str(DB_PATH.resolve())
+    with _database_init_lock:
+        if db_key not in _image_schema_ready:
+            columns = connection.execute("PRAGMA table_info(posts)").fetchall()
+            if columns:
+                if not any(column["name"] == "image_path" for column in columns):
+                    connection.execute(
+                        "ALTER TABLE posts ADD COLUMN image_path TEXT"
+                    )
+                    connection.commit()
+                _image_schema_ready.add(db_key)
+
     return connection
 
 def _fetch_all(query, parameters=()):
@@ -102,25 +134,26 @@ def get_posts_by_tag(tag_name):
 # CREATE, UPDATE and DELETE blog posts
 #######################################
 
-def create_post(title, content, excerpt, published_at):
+def create_post(title, content, excerpt, published_at, image_path=None):
     return _write(
         """
-        INSERT INTO posts (title, content, excerpt, published_at)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO posts (title, content, excerpt, published_at, image_path)
+        VALUES (?, ?, ?, ?, ?)
         """,
-        (title, content, excerpt, published_at),
+        (title, content, excerpt, published_at, image_path),
         return_id=True
     )
 
 
-def update_post(post_id, title, content, excerpt, updated_at):
+def update_post(post_id, title, content, excerpt, updated_at, image_path=None):
     return _write(
         """
         UPDATE posts
-        SET title = ?, content = ?, excerpt = ?, updated_at = ?
+        SET title = ?, content = ?, excerpt = ?, updated_at = ?,
+            image_path = COALESCE(?, image_path)
         WHERE id = ?
         """,
-        (title, content, excerpt, updated_at, post_id)
+        (title, content, excerpt, updated_at, image_path, post_id)
     )
 
 
@@ -164,7 +197,31 @@ def delete_comment(comment_id):
 
 def save_post_tags(post_id, tag_names):
     connection = get_connection()
+    try:
+        for name in tag_names:
+            connection.execute(
+                "INSERT OR IGNORE INTO tags (name) VALUES (?)",
+                (name,)
+            )
 
+            tag = connection.execute(
+                "SELECT id FROM tags WHERE name = ?",
+                (name,)
+            ).fetchone()
+
+            connection.execute(
+                "INSERT OR IGNORE INTO post_tags (post_id, tag_id) VALUES (?, ?)",
+                (post_id, tag["id"])
+            )
+
+        connection.commit()
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
 
 
 def replace_post_tags(post_id, tag_names):

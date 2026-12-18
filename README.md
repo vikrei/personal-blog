@@ -15,6 +15,9 @@ Implemented features:
 - Display blog posts stored in SQLite.
 - Open individual blog posts with comments and tags.
 - Create, edit and delete blog posts.
+- Upload a JPG, PNG, or WebP photo with a post (up to 8 MB).
+- Show post photos in fixed horizontal 4:3 frames on post pages and homepage
+  previews.
 - Add comments to existing posts.
 - Filter posts by tags.
 - Display dynamic post and comment counts.
@@ -83,8 +86,14 @@ To exit:
 
     .quit
 
-The generated `blog.db` file is excluded from Git.
-It can be recreated using the SQL setup file.
+The generated `blog.db` file is excluded from Git. The starter dataset in
+`database/setup.sql` is the project's permanent source copy and contains the
+10 posts, their tags and comments. On the first request, the app creates a
+local `blog.db` from this file if one does not already exist.
+
+Uploaded post photos are stored in `static/uploads/` and travel with the
+project. Changes and deletions made in a local `blog.db` do not change the
+starter dataset in `database/setup.sql`.
 
 
 ## Python Database Module
@@ -125,11 +134,8 @@ The database logic is separated into `database.py`, while `app.py` handles HTTP 
 
 ### Running the Application
 
-After installing the dependencies, create the database if it does not exist yet:
-
-    sqlite3 blog.db < database/setup.sql
-
-Run this setup command only once for a new database.
+After installing the dependencies, start the Flask development server. The
+app creates `blog.db` from `database/setup.sql` on the first request if needed.
 
 Start the Flask development server:
 
