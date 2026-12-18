@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import database
-from app import app
+from app import app, make_excerpt
 
 
 class TestFlaskDatabase(unittest.TestCase):
@@ -48,6 +48,24 @@ class TestFlaskDatabase(unittest.TestCase):
             b"Learning to Slow Down",
             response.data
         )
+
+    def test_excerpt_uses_first_paragraph_and_maximum_150_characters(self):
+        first_paragraph = "A" * 170
+        content = first_paragraph + "\n\nThis second paragraph must not appear."
+
+        excerpt = make_excerpt(content)
+
+        self.assertEqual(excerpt, "A" * 150)
+        self.assertEqual(len(excerpt), 150)
+
+    def test_dedicated_tag_page_and_tag_links(self):
+        response = self.client.get("/tags/Life")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Posts tagged "Life"', response.data)
+        self.assertIn(b'href="/tags/Life"', response.data)
+        self.assertIn(b"Learning to Slow Down", response.data)
+        self.assertNotIn(b"Why I Started Keeping Notes Again", response.data)
 
     def test_create_post(self):
         response = self.client.post(
@@ -98,6 +116,34 @@ class TestFlaskDatabase(unittest.TestCase):
     def test_post_not_found(self):
         response = self.client.get("/posts/9999")
         self.assertEqual(response.status_code, 404)
+
+    def test_post_and_comment_text_is_html_escaped(self):
+        unsafe_text = "<script>alert(1)</script>"
+        post_id = database.create_post(
+            "Unsafe title",
+            unsafe_text,
+            unsafe_text,
+            "2026-12-19"
+        )
+
+        post_response = self.client.get(f"/posts/{post_id}")
+        self.assertIn(b"&lt;script&gt;alert(1)&lt;/script&gt;", post_response.data)
+        self.assertNotIn(unsafe_text.encode(), post_response.data)
+
+        comment_response = self.client.post(
+            f"/posts/{post_id}/comments",
+            data={
+                "comment-title": "Unsafe comment",
+                "comment-text": unsafe_text
+            },
+            follow_redirects=True
+        )
+        self.assertEqual(comment_response.status_code, 200)
+        self.assertIn(
+            b"&lt;script&gt;alert(1)&lt;/script&gt;",
+            comment_response.data
+        )
+        self.assertNotIn(unsafe_text.encode(), comment_response.data)
 
     def test_empty_post_not_saved(self):
         before = len(database.get_all_posts())
@@ -218,6 +264,23 @@ class TestFlaskDatabase(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn(b"not a valid image", response.data)
         self.assertEqual(len(database.get_all_posts()), before)
+
+    def test_oversized_photo_upload_shows_413_page(self):
+        response = self.client.post(
+            "/posts/new",
+            data={
+                "post-title": "Large Photo Test",
+                "post-body": "This image is too large.",
+                "post-tags": "",
+                "post-image": (
+                    BytesIO(b"x" * (8 * 1024 * 1024 + 1)),
+                    "large.jpg"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 413)
+        self.assertIn(b"Error 413", response.data)
 
     def test_edit_post_can_replace_and_remove_photo(self):
         static_folder = Path(self.temp_folder.name) / "static"

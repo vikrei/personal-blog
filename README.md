@@ -23,7 +23,7 @@ Implemented features:
 - Display dynamic post and comment counts.
 - Store data between server restarts.
 - Handle invalid form submissions.
-- Display custom error pages for HTTP 400 and 404.
+- Display custom error pages for HTTP 400, 404 and 413.
 - Run automated tests using Python's unittest module.
 
 The database logic is separated into `database.py`.
@@ -31,6 +31,14 @@ The database schema and sample data are stored in `database/setup.sql`.
 
 Future improvements include search, authentication and additional
 security measures.
+
+## Known Limitations
+
+- The application has no accounts, access control or CSRF protection. Anyone
+  with access to the site can create, edit or delete posts and submit comments.
+- Comments can be created and viewed in the site. Editing and deleting
+  comments are available in the database module but do not have web routes
+  or forms yet.
 
 
 ## How to Run
@@ -159,6 +167,7 @@ The main routes are:
 
 - `/` - Displays all blog posts or posts filtered by tag.
 - `/posts/<int:post_id>` - Displays an individual blog post.
+- `/tags/<tag_name>` - Displays posts with the selected tag.
 - `/posts/new` - Displays the creation form and saves new posts.
 - `/posts/<int:post_id>/comments` - Saves a comment using POST.
 - `/posts/<int:post_id>/delete` - Deletes a post using POST.
@@ -181,10 +190,12 @@ CSS and JavaScript are stored in the `static` folder.
     - `create-post.html` - Form for creating new posts.
     - `edit-post.html` - Form for editing an existing blog post.
     - `400.html` - Custom bad request error page.
+    - `413.html` - Custom upload too large error page.
     - `404.html` - Custom page not found error page.
 - `static/` - Static frontend files.
     - `style.css` - Website styling.
     - `script.js` - JavaScript interactivity.
+    - `uploads/` - Starter and uploaded post photos.
 - `modules.py` - BlogPost and Comment classes.
 - `python-practice.py` - Python fundamentals practice.
 - `test_blog.py` - Automated Python tests.

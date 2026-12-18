@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Too Large{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <p class="eyebrow">Error 413</p>
+
+    <h2>That upload is too large</h2>
+
+    <p>{{ message }}</p>
+
+    <a class="back-link" href="{{ url_for('home') }}">
+        Back to home
+    </a>
+</section>
+{% endblock %}

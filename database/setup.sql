@@ -61,6 +61,8 @@ INSERT INTO posts (id, title, content, excerpt, published_at, updated_at, image_
 (9, 'Side Hustle', 'Since I am an online student, I miss having a good income. I worked two very physical and high-paced jobs before and it was simply so hard on me that I decided to learn something completely new. Still, I miss doing things with my hands. So this summer, 2026, I decided to make organic handmade scented candles, 100 pieces! They are intended for selling and I hope it will go well.', 'Since I am an online student, I miss having a good income. I worked two very physical and high-paced jobs before and it was simply so hard on me that I decided ', '2026-12-19', NULL, 'uploads/c4c97daf77284ed1907c61a658f38a79.jpg'),
 (10, 'Coloring Hobby', 'Another hobby of mine is coloring books. It is so relaxing! Sometimes when you don''t know what to draw, you can just color things. It is beyond genius.', 'Another hobby of mine is coloring books. It is so relaxing! Sometimes when you don''t know what to draw, you can just color things. It is beyond genius.', '2026-12-19', NULL, 'uploads/1ef0f30ab8e1473094e75da58ddac18b.jpg');
 
+UPDATE posts SET excerpt = substr(content, 1, 150);
+
 INSERT INTO comments (id, post_id, title, text, created_at) VALUES
 (1, 1, 'This really resonated with me', 'Rest is sometimes part of the work too.', '2026-10-18'),
 (2, 1, 'A good reminder', 'It is easy to forget this when everything feels so fast.', '2026-10-19'),

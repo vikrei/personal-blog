@@ -70,15 +70,26 @@ def page_not_found(error):
 @app.errorhandler(413)
 def upload_too_large(error):
     return render_template(
-        "400.html",
+        "413.html",
         message="Image files must be 8 MB or smaller."
     ), 413
+
+
+def make_excerpt(content):
+    paragraphs = [
+        paragraph.strip()
+        for paragraph in content.split("\n\n")
+        if paragraph.strip()
+    ]
+    return paragraphs[0][:150] if paragraphs else ""
+
 
 # Convert a database row into data for Jinja2
 def prepare_post(row):
     post_data = dict(row)
 
     post_data["date"] = row["published_at"]
+    post_data["excerpt"] = make_excerpt(row["content"])
     post_data["tags"] = [
         tag["name"]
         for tag in database.get_tags(row["id"])
@@ -88,10 +99,7 @@ def prepare_post(row):
 
 
 # Homepage and optional tag filtering
-@app.route("/")
-def home():
-    selected_tag = request.args.get("tag", "").strip()
-
+def render_post_list(selected_tag=""):
     if selected_tag:
         rows = database.get_posts_by_tag(selected_tag)
     else:
@@ -105,6 +113,17 @@ def home():
         posts=posts,
         selected_tag=selected_tag
     )
+
+
+@app.route("/")
+def home():
+    selected_tag = request.args.get("tag", "").strip()
+    return render_post_list(selected_tag)
+
+
+@app.route("/tags/<tag_name>")
+def tag_page(tag_name):
+    return render_post_list(tag_name.strip())
 
 
 # Individual blog post
@@ -199,7 +218,7 @@ def edit_post(post_id):
             post_id,
             title,
             content,
-            content[:160],
+            make_excerpt(content),
             date.today().isoformat(),
             image_path
         )
@@ -237,7 +256,7 @@ def create_post():
                 form_data=request.form
             ), 400
 
-        excerpt = content[:160]
+        excerpt = make_excerpt(content)
 
         post_id = database.create_post(
             title,
