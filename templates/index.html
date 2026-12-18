@@ -25,6 +25,10 @@
         {% endif %}
     </div>
 
+    <p class="post-date">
+    Showing {{ posts|length }} {{ 'post' if posts|length == 1 else 'posts' }}
+    </p>
+
     {% for post in posts %}
     <article class="post-card">
         <p class="post-date">{{ post.date }}</p>
@@ -44,8 +48,14 @@
             Read more →
         </a>
     </article>
+
     {% else %}
-    <p>No posts found for this tag.</p>
+        {% if selected_tag %}
+            <p>No posts found for this tag.</p>
+        {% else %}
+            <p>No posts yet.</p>
+        {% endif %}
     {% endfor %}
+    
 </section>
 {% endblock %}
