@@ -1,5 +1,7 @@
 
 from datetime import date
+from pathlib import Path
+from uuid import uuid4
 
 from flask import (
     Flask,
@@ -9,11 +11,42 @@ from flask import (
     request,
     url_for
 )
+from werkzeug.utils import secure_filename
 
 import database
 
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+
+ALLOWED_IMAGE_TYPES = {
+    ".jpg": lambda data: data.startswith(b"\xff\xd8\xff"),
+    ".jpeg": lambda data: data.startswith(b"\xff\xd8\xff"),
+    ".png": lambda data: data.startswith(b"\x89PNG\r\n\x1a\n"),
+    ".webp": lambda data: data[:4] == b"RIFF" and data[8:12] == b"WEBP",
+}
+
+
+def save_post_image(file):
+    if not file or not file.filename:
+        return None
+
+    extension = Path(secure_filename(file.filename)).suffix.lower()
+    validate_signature = ALLOWED_IMAGE_TYPES.get(extension)
+    if validate_signature is None:
+        raise ValueError("Choose a JPG, PNG, or WebP image.")
+
+    signature = file.stream.read(12)
+    file.stream.seek(0)
+    if not validate_signature(signature):
+        raise ValueError("The selected file is not a valid image of that type.")
+
+    upload_folder = Path(app.static_folder) / "uploads"
+    upload_folder.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid4().hex}{extension}"
+    file.save(upload_folder / filename)
+    return f"uploads/{filename}"
+
 
 # Privacy and community guidelines page
 @app.route("/guidelines")
@@ -32,6 +65,14 @@ def bad_request(error):
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("404.html"), 404
+
+
+@app.errorhandler(413)
+def upload_too_large(error):
+    return render_template(
+        "400.html",
+        message="Image files must be 8 MB or smaller."
+    ), 413
 
 # Convert a database row into data for Jinja2
 def prepare_post(row):
@@ -97,7 +138,8 @@ def post(post_id):
 # Delete a blog post and its related comments and tags
 @app.route("/posts/<int:post_id>/delete", methods=["POST"])
 def delete_post(post_id):
-    if database.get_post(post_id) is None:
+    row = database.get_post(post_id)
+    if row is None:
         abort(404)
 
     database.delete_post(post_id)
@@ -136,12 +178,30 @@ def edit_post(post_id):
                 error="Please enter a title and post content."
             ), 400
 
+        try:
+            new_image_path = save_post_image(request.files.get("post-image"))
+        except ValueError as error:
+            post_data["title"] = title
+            post_data["content"] = content
+            post_data["tags"] = tags
+            return render_template(
+                "edit-post.html",
+                post=post_data,
+                error=str(error)
+            ), 400
+
+        remove_image = request.form.get("remove-image") == "on"
+        image_path = new_image_path
+        if image_path is None and remove_image:
+            image_path = ""
+
         database.update_post(
             post_id,
             title,
             content,
             content[:160],
-            date.today().isoformat()
+            date.today().isoformat(),
+            image_path
         )
 
         database.replace_post_tags(post_id, tags)
@@ -164,7 +224,17 @@ def create_post():
         if not title or not content:
             return render_template(
                 "create-post.html",
-                error="Please enter a title and post content."
+                error="Please enter a title and post content.",
+                form_data=request.form
+            ), 400
+
+        try:
+            image_path = save_post_image(request.files.get("post-image"))
+        except ValueError as error:
+            return render_template(
+                "create-post.html",
+                error=str(error),
+                form_data=request.form
             ), 400
 
         excerpt = content[:160]
@@ -173,7 +243,8 @@ def create_post():
             title,
             content,
             excerpt,
-            date.today().isoformat()
+            date.today().isoformat(),
+            image_path
         )
 
         tags = list(dict.fromkeys(

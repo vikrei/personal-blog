@@ -18,6 +18,7 @@
         id="post-form"
         method="POST"
         action="{{ url_for('edit_post', post_id=post.id) }}"
+        enctype="multipart/form-data"
     >
 
         <label for="post-title">Title</label>
@@ -36,6 +37,26 @@
             rows="12"
             required
         >{{ post.content }}</textarea>
+
+        <label for="post-image">Post photo</label>
+        {% if post.image_path %}
+        <img
+            class="form-image-preview"
+            src="{{ url_for('static', filename=post.image_path) }}"
+            alt="Current photo for {{ post.title }}"
+        >
+        <label class="remove-image-option">
+            <input type="checkbox" name="remove-image">
+            Remove current photo
+        </label>
+        {% endif %}
+        <input
+            type="file"
+            id="post-image"
+            name="post-image"
+            accept="image/jpeg,image/png,image/webp"
+        >
+        <p class="form-help">JPG, PNG, or WebP. Maximum file size: 8 MB.</p>
 
         <label for="post-tags">Tags</label>
         <input

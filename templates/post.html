@@ -19,6 +19,15 @@
         {% endfor %}
     </div>
 
+    {% if post.image_path %}
+    <figure class="post-image-frame">
+        <img
+            src="{{ url_for('static', filename=post.image_path) }}"
+            alt="{{ post.title }}"
+        >
+    </figure>
+    {% endif %}
+
     <div class="post-body">
         {% for paragraph in post.body %}
         <p>{{ paragraph }}</p>

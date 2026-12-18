@@ -16,12 +16,14 @@
     id="post-form"
     method="POST"
     action="{{ url_for('create_post') }}"
+    enctype="multipart/form-data"
     >
         <label for="post-title">Title</label>
         <input
             type="text"
             id="post-title"
             name="post-title"
+            value="{{ form_data.get('post-title', '') if form_data else '' }}"
             placeholder="Enter a title"
             required
         >
@@ -33,13 +35,23 @@
             rows="12"
             placeholder="Start writing..."
             required
-        ></textarea>
+        >{{ form_data.get('post-body', '') if form_data else '' }}</textarea>
+
+        <label for="post-image">Post photo</label>
+        <input
+            type="file"
+            id="post-image"
+            name="post-image"
+            accept="image/jpeg,image/png,image/webp"
+        >
+        <p class="form-help">JPG, PNG, or WebP. Maximum file size: 8 MB.</p>
 
         <label for="post-tags">Tags</label>
         <input
             type="text"
             id="post-tags"
             name="post-tags"
+            value="{{ form_data.get('post-tags', '') if form_data else '' }}"
             placeholder="life, thoughts, creativity"
         >
 
