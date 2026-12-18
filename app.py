@@ -87,6 +87,55 @@ def delete_post(post_id):
     return redirect(url_for("home"))
 
 
+# Display and save edits to an existing post
+@app.route("/posts/<int:post_id>/edit", methods=["GET", "POST"])
+def edit_post(post_id):
+    row = database.get_post(post_id)
+
+    if row is None:
+        abort(404)
+
+    post_data = prepare_post(row)
+
+    if request.method == "POST":
+        title = request.form.get("post-title", "").strip()
+        content = request.form.get("post-body", "").strip()
+        raw_tags = request.form.get("post-tags", "")
+
+        tags = list(dict.fromkeys(
+            tag.strip()
+            for tag in raw_tags.split(",")
+            if tag.strip()
+        ))
+
+        if not title or not content:
+            post_data["title"] = title
+            post_data["content"] = content
+            post_data["tags"] = tags
+
+            return render_template(
+                "edit-post.html",
+                post=post_data,
+                error="Please enter a title and post content."
+            ), 400
+
+        database.update_post(
+            post_id,
+            title,
+            content,
+            content[:160],
+            date.today().isoformat()
+        )
+
+        database.replace_post_tags(post_id, tags)
+
+        return redirect(url_for("post", post_id=post_id))
+
+    return render_template(
+        "edit-post.html",
+        post=post_data
+    )
+
 # Display form and save new blog post
 @app.route("/posts/new", methods=["GET", "POST"])
 def create_post():
