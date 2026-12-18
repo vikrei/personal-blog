@@ -1,8 +1,10 @@
 
+from io import BytesIO
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import database
 from app import app
@@ -62,7 +64,7 @@ class TestFlaskDatabase(unittest.TestCase):
         self.assertIn(b"New Test Post", response.data)
 
         posts = database.get_all_posts()
-        self.assertEqual(len(posts), 4)
+        self.assertEqual(len(posts), 11)
 
     def test_add_comment(self):
         response = self.client.post(
@@ -78,7 +80,7 @@ class TestFlaskDatabase(unittest.TestCase):
         self.assertIn(b"New Comment", response.data)
 
         comments = database.get_comments(1)
-        self.assertEqual(len(comments), 3)
+        self.assertEqual(len(comments), 4)
 
     def test_tag_filter(self):
         response = self.client.get("/?tag=Life")
@@ -141,6 +143,138 @@ class TestFlaskDatabase(unittest.TestCase):
             response.data
         )
 
+    def test_fresh_database_loads_ten_starter_posts_and_photos(self):
+        original_path = database.DB_PATH
+        fresh_path = Path(self.temp_folder.name) / "fresh_blog.db"
+        database.DB_PATH = fresh_path
+
+        try:
+            posts = database.get_all_posts()
+        finally:
+            database.DB_PATH = original_path
+
+        self.assertEqual(len(posts), 10)
+        posts_with_photos = [post for post in posts if post["image_path"]]
+        self.assertEqual(len(posts_with_photos), 6)
+
+        for post in posts_with_photos:
+            photo_path = Path(app.static_folder) / post["image_path"]
+            self.assertTrue(photo_path.is_file(), photo_path)
+
+    def test_create_post_with_photo_upload(self):
+        static_folder = Path(self.temp_folder.name) / "static"
+        sample_photo = (
+            Path(__file__).parent
+            / "static"
+            / "uploads"
+            / "0378ba4858ac4ed8b8534a00b26b9742.jpg"
+        )
+
+        with patch.object(app, "_static_folder", str(static_folder)):
+            with sample_photo.open("rb") as photo:
+                response = self.client.post(
+                    "/posts/new",
+                    data={
+                        "post-title": "Photo Upload Test",
+                        "post-body": "A post with a photo.",
+                        "post-tags": "Photos",
+                        "post-image": (BytesIO(photo.read()), "cover.jpg")
+                    },
+                    follow_redirects=True
+                )
+
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(b"post-image-frame", response.data)
+
+            post = next(
+                post for post in database.get_all_posts()
+                if post["title"] == "Photo Upload Test"
+            )
+            self.assertTrue(post["image_path"].startswith("uploads/"))
+            saved_photo = static_folder / post["image_path"]
+            self.assertTrue(saved_photo.is_file())
+
+            homepage = self.client.get("/")
+            self.assertIn(b"post-thumbnail", homepage.data)
+            photo_response = self.client.get(
+                f"/static/{post['image_path']}"
+            )
+            self.assertEqual(photo_response.status_code, 200)
+            photo_response.close()
+
+    def test_invalid_photo_upload_is_rejected(self):
+        before = len(database.get_all_posts())
+
+        response = self.client.post(
+            "/posts/new",
+            data={
+                "post-title": "Invalid Photo Test",
+                "post-body": "This should not be saved.",
+                "post-tags": "",
+                "post-image": (BytesIO(b"not an image"), "cover.png")
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"not a valid image", response.data)
+        self.assertEqual(len(database.get_all_posts()), before)
+
+    def test_edit_post_can_replace_and_remove_photo(self):
+        static_folder = Path(self.temp_folder.name) / "static"
+        upload_folder = static_folder / "uploads"
+        upload_folder.mkdir(parents=True)
+        original_photo = upload_folder / "original.png"
+        original_photo.write_bytes(b"original photo")
+        database.update_post(
+            1,
+            "Learning to Slow Down",
+            database.get_post(1)["content"],
+            database.get_post(1)["excerpt"],
+            "2026-12-19",
+            "uploads/original.png"
+        )
+
+        sample_photo = (
+            Path(__file__).parent
+            / "static"
+            / "uploads"
+            / "0378ba4858ac4ed8b8534a00b26b9742.jpg"
+        )
+
+        with patch.object(app, "_static_folder", str(static_folder)):
+            with sample_photo.open("rb") as photo:
+                replace_response = self.client.post(
+                    "/posts/1/edit",
+                    data={
+                        "post-title": "Updated Photo Post",
+                        "post-body": "Updated content.",
+                        "post-tags": "Life",
+                        "post-image": (BytesIO(photo.read()), "replacement.jpg")
+                    }
+                )
+
+            self.assertEqual(replace_response.status_code, 302)
+            replaced_post = database.get_post(1)
+            self.assertNotEqual(
+                replaced_post["image_path"],
+                "uploads/original.png"
+            )
+            self.assertTrue(original_photo.is_file())
+            self.assertTrue((static_folder / replaced_post["image_path"]).is_file())
+
+            remove_response = self.client.post(
+                "/posts/1/edit",
+                data={
+                    "post-title": "Updated Photo Post",
+                    "post-body": "Updated content.",
+                    "post-tags": "Life",
+                    "remove-image": "on"
+                }
+            )
+
+        self.assertEqual(remove_response.status_code, 302)
+        self.assertEqual(database.get_post(1)["image_path"], "")
+
     def test_navigation_links(self):
         response = self.client.get("/")
 
@@ -173,12 +307,13 @@ class TestFlaskDatabase(unittest.TestCase):
                     len(response.data),
                     0
                 )
+                response.close()
     
     def test_dynamic_post_count(self):
         response = self.client.get("/")
 
         self.assertIn(
-            b"Showing 3 posts",
+            b"Showing 10 posts",
             response.data
         )
 
@@ -192,7 +327,7 @@ class TestFlaskDatabase(unittest.TestCase):
         response = self.client.get("/")
 
         self.assertIn(
-            b"Showing 4 posts",
+            b"Showing 11 posts",
             response.data
         )
 
@@ -205,7 +340,7 @@ class TestFlaskDatabase(unittest.TestCase):
         response = self.client.get("/posts/1")
 
         self.assertIn(
-            b"Comments (2)",
+            b"Comments (3)",
             response.data
         )
 
@@ -219,7 +354,7 @@ class TestFlaskDatabase(unittest.TestCase):
         response = self.client.get("/posts/1")
 
         self.assertIn(
-            b"Comments (3)",
+            b"Comments (4)",
             response.data
         )
 
@@ -355,7 +490,7 @@ class TestFlaskDatabase(unittest.TestCase):
         )
 
         self.assertEqual(
-            len(database.get_comments(1)), 2
+            len(database.get_comments(1)), 3
         )
         self.assertEqual(
             len(database.get_comments(2)), 1
@@ -389,6 +524,16 @@ class TestFlaskDatabase(unittest.TestCase):
             len(database.get_comments(post_id)),
             0
         )
+
+    def test_deleting_post_keeps_starter_photo_file(self):
+        post = database.get_post(5)
+        photo_path = Path(app.static_folder) / post["image_path"]
+
+        response = self.client.post("/posts/5/delete")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIsNone(database.get_post(5))
+        self.assertTrue(photo_path.is_file())
 
     def test_comment_route_rejects_get(self):
         response = self.client.get(
