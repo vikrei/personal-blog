@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+
+{% block title %}Privacy & Community Guidelines{% endblock %}
+
+{% block content %}
+
+<section class="guidelines-page">
+
+    <p class="eyebrow">A safe space to share</p>
+
+    <h2>Privacy &amp; Community Guidelines</h2>
+
+    <p class="guidelines-intro">
+        A few simple principles to make this space
+        safer, more respectful and welcoming.
+    </p>
+
+    <section class="guidelines-section">
+        <h3>01 - Your privacy</h3>
+
+        <p>
+            Posts and comments are stored in a SQLite
+            database and can be read by anyone who
+            has access to this blog.
+        </p>
+
+        <p>
+            Please avoid sharing real names, home
+            addresses, phone numbers, passwords
+            or other sensitive information.
+        </p>
+
+        <p>
+            This is an educational project.
+            It does not currently provide user accounts
+            or a way for commenters to manage
+            their submitted comments.
+        </p>
+    </section>
+
+    <section class="guidelines-section">
+        <h3>02 - Respectful comments</h3>
+
+        <p>
+            Everyone deserves to feel welcome.
+            Please be respectful when sharing
+            your thoughts and opinions.
+        </p>
+
+        <ul>
+            <li>Be kind and constructive.</li>
+            <li>Avoid harassment and hateful comments.</li>
+            <li>Respect other people's privacy.</li>
+            <li>Do not share someone else's personal information.</li>
+        </ul>
+    </section>
+
+    <section class="guidelines-section">
+        <h3>03 - Copyright &amp; original work</h3>
+
+        <p>
+            Please respect the work of other creators.
+            Only share text and other content that
+            you created yourself or have permission
+            to use.
+        </p>
+
+        <p>
+            When appropriate, give credit to the
+            original creator and follow the
+            relevant licence terms.
+        </p>
+    </section>
+
+    <p class="guidelines-note">
+        This page explains the principles behind this
+        educational project. It is not a complete
+        privacy policy or a guarantee of GDPR compliance.
+    </p>
+
+    <a class="back-link" href="{{ url_for('home') }}">
+        ← Back to home
+    </a>
+
+</section>
+
+{% endblock %}

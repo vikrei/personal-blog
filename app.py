@@ -15,6 +15,11 @@ import database
 
 app = Flask(__name__)
 
+# Privacy and community guidelines page
+@app.route("/guidelines")
+def guidelines():
+    return render_template("guidelines.html")
+
 # Error handling
 @app.errorhandler(400)
 def bad_request(error):
