@@ -248,6 +248,59 @@ class TestFlaskDatabase(unittest.TestCase):
             response.data
         )
 
+    def test_edit_post_page(self):
+        response = self.client.get("/posts/1/edit")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Learning to Slow Down", response.data)
+        self.assertIn(b"Save Changes", response.data)
+
+    def test_edit_post_saves_changes(self):
+        response = self.client.post(
+            "/posts/1/edit",
+            data={
+                "post-title": "Updated Title",
+                "post-body": "Updated blog content.",
+                "post-tags": "Projects, Testing"
+            },
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        post = database.get_post(1)
+        self.assertEqual(post["title"], "Updated Title")
+        self.assertEqual(post["content"], "Updated blog content.")
+
+        tags = {
+            tag["name"]
+            for tag in database.get_tags(1)
+        }
+
+        self.assertEqual(tags, {"Projects", "Testing"})
+
+    def test_edit_missing_post(self):
+        response = self.client.get("/posts/9999/edit")
+        self.assertEqual(response.status_code, 404)
+
+    def test_edit_empty_post_not_saved(self):
+        original_title = database.get_post(1)["title"]
+
+        response = self.client.post(
+            "/posts/1/edit",
+            data={
+                "post-title": "",
+                "post-body": "",
+                "post-tags": ""
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            database.get_post(1)["title"],
+            original_title
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
