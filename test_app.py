@@ -301,6 +301,101 @@ class TestFlaskDatabase(unittest.TestCase):
             original_title
         )
 
+    def test_custom_404_page(self):
+        for url in (
+            "/posts/9999",
+            "/this-page-does-not-exist"
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+
+                self.assertEqual(
+                    response.status_code, 404
+                )
+                self.assertIn(
+                    b"Page not found",
+                    response.data
+                )
+
+    def test_invalid_comment_shows_400_page(self):
+        before = len(database.get_comments(1))
+
+        response = self.client.post(
+            "/posts/1/comments",
+            data={
+                "comment-title": "",
+                "comment-text": ""
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            b"Please check your request",
+            response.data
+        )
+        self.assertEqual(
+            len(database.get_comments(1)),
+            before
+        )
+
+    def test_comment_belongs_to_correct_post(self):
+        response = self.client.post(
+            "/posts/2/comments",
+            data={
+                "comment-title": "Second Post Comment",
+                "comment-text": "This belongs to post 2."
+            },
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b"Second Post Comment",
+            response.data
+        )
+
+        self.assertEqual(
+            len(database.get_comments(1)), 2
+        )
+        self.assertEqual(
+            len(database.get_comments(2)), 1
+        )
+
+    def test_delete_post_removes_comments(self):
+        post_id = database.create_post(
+            "Temporary Post",
+            "This post will be deleted.",
+            "Temporary excerpt",
+            "2026-12-18"
+        )
+
+        database.create_comment(
+            post_id,
+            "Temporary Comment",
+            "A comment on this post.",
+            "2026-12-18"
+        )
+
+        response = self.client.post(
+            f"/posts/{post_id}/delete"
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertIsNone(
+            database.get_post(post_id)
+        )
+        self.assertEqual(
+            len(database.get_comments(post_id)),
+            0
+        )
+
+    def test_comment_route_rejects_get(self):
+        response = self.client.get(
+            "/posts/1/comments"
+        )
+
+        self.assertEqual(response.status_code, 405)
 
 if __name__ == "__main__":
     unittest.main()
