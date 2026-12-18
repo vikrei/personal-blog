@@ -52,7 +52,7 @@ and search, will be implemented in later stages.
 6. Open http://127.0.0.1:5001/ in a browser.
 
 The frontend is now served through Flask using Jinja2 templates.
-New posts and comments are not stored yet.
+New posts and comments are stored in SQLite.
 
 
 ## SQLite Database Setup
@@ -101,7 +101,7 @@ To run all tests:
 
     python3 -m unittest discover -v
 
-The database module is not connected to the Flask application yet. This will be done in the next stage.
+The database module is connected to the Flask application through the routes in app.py.
 
 
 ## Flask and SQLite Integration
@@ -144,6 +144,26 @@ The tests use temporary databases and do not modify the local blog.db file.
 ### Future Improvements
 
 Post editing, deleting posts through the website, search and additional security checks will be implemented later.
+
+
+## Flask Routing
+
+The Flask application uses routes to connect URLs to Python functions.
+
+The main routes are:
+
+- `/` - Displays all blog posts or posts filtered by tag.
+- `/posts/<int:post_id>` - Displays an individual blog post.
+- `/posts/new` - Displays the creation form and saves new posts.
+- `/posts/<int:post_id>/comments` - Saves a comment using POST.
+- `/posts/<int:post_id>/delete` - Deletes a post using POST.
+
+Flask uses Jinja2 templates to display dynamic content from SQLite.
+
+The templates use `url_for()` to generate links to pages and static files.
+
+CSS and JavaScript are stored in the `static` folder.
+
 
 ## Project Structure
 
