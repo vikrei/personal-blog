@@ -286,6 +286,30 @@ footer {
     font-size: 20px;
 }
 
+.comment-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.comment-actions form {
+    margin: 0;
+}
+
+.comment-delete-button {
+    padding: 3px 10px;
+    border-color: #a6423a;
+    color: #a6423a;
+    font-size: 14px;
+}
+
+.comment-delete-button:hover {
+    border-color: #a6423a;
+    background-color: #a6423a;
+    color: var(--surface);
+}
+
 button {
     padding: 10px 16px;
     border: 1px solid var(--accent);

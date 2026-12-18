@@ -104,6 +104,13 @@ def get_comments(post_id):
     )
 
 
+def get_comment(comment_id):
+    return _fetch_one(
+        "SELECT * FROM comments WHERE id = ?",
+        (comment_id,)
+    )
+
+
 def get_tags(post_id):
     return _fetch_all(
         """

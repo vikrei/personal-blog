@@ -19,6 +19,7 @@ Implemented features:
 - Show post photos in fixed horizontal 4:3 frames on post pages and homepage
   previews.
 - Add comments to existing posts.
+- Edit and delete comments from their post page.
 - Filter posts by tags.
 - Display dynamic post and comment counts.
 - Store data between server restarts.
@@ -36,9 +37,8 @@ security measures.
 
 - The application has no accounts, access control or CSRF protection. Anyone
   with access to the site can create, edit or delete posts and submit comments.
-- Comments can be created and viewed in the site. Editing and deleting
-  comments are available in the database module but do not have web routes
-  or forms yet.
+- Comments and posts are not tied to user accounts. Anyone with access can
+  edit or delete them.
 
 
 ## How to Run
@@ -170,6 +170,8 @@ The main routes are:
 - `/tags/<tag_name>` - Displays posts with the selected tag.
 - `/posts/new` - Displays the creation form and saves new posts.
 - `/posts/<int:post_id>/comments` - Saves a comment using POST.
+- `/comments/<int:comment_id>/edit` - Displays and processes the comment edit form.
+- `/comments/<int:comment_id>/delete` - Deletes a comment using POST.
 - `/posts/<int:post_id>/delete` - Deletes a post using POST.
 - `/posts/<int:post_id>/edit` - Displays and processes the edit form.
 
@@ -189,6 +191,7 @@ CSS and JavaScript are stored in the `static` folder.
     - `post.html` - Individual blog post page.
     - `create-post.html` - Form for creating new posts.
     - `edit-post.html` - Form for editing an existing blog post.
+    - `edit-comment.html` - Form for editing a comment.
     - `400.html` - Custom bad request error page.
     - `413.html` - Custom upload too large error page.
     - `404.html` - Custom page not found error page.

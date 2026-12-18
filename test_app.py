@@ -100,6 +100,59 @@ class TestFlaskDatabase(unittest.TestCase):
         comments = database.get_comments(1)
         self.assertEqual(len(comments), 4)
 
+    def test_edit_comment_page_and_saves_changes(self):
+        response = self.client.get("/comments/1/edit")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Update Your Comment", response.data)
+
+        response = self.client.post(
+            "/comments/1/edit",
+            data={
+                "comment-title": "Updated comment title",
+                "comment-text": "Updated comment text."
+            },
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Updated comment title", response.data)
+        self.assertIn(b"Updated comment text.", response.data)
+        self.assertIn(b'href="/comments/1/edit"', response.data)
+        self.assertIn(b'action="/comments/1/delete"', response.data)
+        self.assertEqual(
+            database.get_comment(1)["title"],
+            "Updated comment title"
+        )
+
+    def test_empty_comment_edit_is_rejected(self):
+        original_title = database.get_comment(1)["title"]
+
+        response = self.client.post(
+            "/comments/1/edit",
+            data={
+                "comment-title": "",
+                "comment-text": ""
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(database.get_comment(1)["title"], original_title)
+
+    def test_delete_comment_route(self):
+        response = self.client.post(
+            "/comments/1/delete",
+            follow_redirects=True
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(database.get_comment(1))
+        self.assertNotIn(b"This really resonated with me", response.data)
+
+    def test_missing_comment_routes_return_404(self):
+        self.assertEqual(self.client.get("/comments/9999/edit").status_code, 404)
+        self.assertEqual(self.client.post("/comments/9999/delete").status_code, 404)
+
     def test_tag_filter(self):
         response = self.client.get("/?tag=Life")
 

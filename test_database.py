@@ -95,6 +95,10 @@ class TestDatabase(unittest.TestCase):
         self.assertTrue(
             any(c["title"] == "Edited Comment" for c in comments)
         )
+        self.assertEqual(
+            database.get_comment(comment_id)["title"],
+            "Edited Comment"
+        )
 
         database.delete_comment(comment_id)
 
@@ -103,6 +107,7 @@ class TestDatabase(unittest.TestCase):
         self.assertFalse(
             any(c["title"] == "Edited Comment" for c in comments)
         )
+        self.assertIsNone(database.get_comment(comment_id))
 
     def test_foreign_key_validation(self):
         with self.assertRaises(sqlite3.IntegrityError):

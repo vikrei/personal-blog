@@ -144,6 +144,7 @@ def post(post_id):
 
     post_data["comments"] = [
         {
+            "id": comment["id"],
             "title": comment["title"],
             "date": comment["created_at"],
             "text": comment["text"]
@@ -302,3 +303,41 @@ def add_comment(post_id):
     )
 
     return redirect(url_for("post", post_id=post_id))
+
+
+@app.route("/comments/<int:comment_id>/edit", methods=["GET", "POST"])
+def edit_comment(comment_id):
+    row = database.get_comment(comment_id)
+
+    if row is None:
+        abort(404)
+
+    comment = dict(row)
+    if request.method == "POST":
+        title = request.form.get("comment-title", "").strip()
+        text = request.form.get("comment-text", "").strip()
+
+        if not title or not text:
+            comment["title"] = title
+            comment["text"] = text
+            return render_template(
+                "edit-comment.html",
+                comment=comment,
+                error="Please enter a comment title and text."
+            ), 400
+
+        database.update_comment(comment_id, title, text)
+        return redirect(url_for("post", post_id=comment["post_id"]))
+
+    return render_template("edit-comment.html", comment=comment)
+
+
+@app.route("/comments/<int:comment_id>/delete", methods=["POST"])
+def delete_comment(comment_id):
+    comment = database.get_comment(comment_id)
+
+    if comment is None:
+        abort(404)
+
+    database.delete_comment(comment_id)
+    return redirect(url_for("post", post_id=comment["post_id"]))
