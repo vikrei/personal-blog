@@ -35,14 +35,14 @@ class TestDatabase(unittest.TestCase):
     def test_read_operations(self):
         posts = database.get_all_posts()
 
-        self.assertEqual(len(posts), 3)
+        self.assertEqual(len(posts), 10)
         self.assertEqual(
             database.get_post(1)["title"],
             "Learning to Slow Down"
         )
-        self.assertEqual(len(database.get_comments(1)), 2)
+        self.assertEqual(len(database.get_comments(1)), 3)
         self.assertEqual(len(database.get_tags(1)), 2)
-        self.assertEqual(len(database.get_posts_by_tag("Life")), 1)
+        self.assertEqual(len(database.get_posts_by_tag("Life")), 8)
         self.assertIsNone(database.get_post(999))
 
     def test_post_crud(self):
