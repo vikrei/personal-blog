@@ -165,7 +165,19 @@ def delete_comment(comment_id):
 def save_post_tags(post_id, tag_names):
     connection = get_connection()
 
+
+
+def replace_post_tags(post_id, tag_names):
+    connection = get_connection()
+
     try:
+        # Remove old tag connections
+        connection.execute(
+            "DELETE FROM post_tags WHERE post_id = ?",
+            (post_id,)
+        )
+
+        # Add new tag connections
         for name in tag_names:
             connection.execute(
                 "INSERT OR IGNORE INTO tags (name) VALUES (?)",
@@ -179,7 +191,7 @@ def save_post_tags(post_id, tag_names):
 
             connection.execute(
                 """
-                INSERT OR IGNORE INTO post_tags (post_id, tag_id)
+                INSERT INTO post_tags (post_id, tag_id)
                 VALUES (?, ?)
                 """,
                 (post_id, tag["id"])
