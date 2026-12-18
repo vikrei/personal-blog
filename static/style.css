@@ -362,6 +362,52 @@ button:hover {
     color: var(--text);
 }
 
+
+/* Privacy reminder */
+
+.privacy-notice {
+    margin: 20px 0;
+    padding: 18px;
+
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.privacy-notice-title {
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 0;
+}
+
+.privacy-notice p {
+    margin-bottom: 10px;
+}
+
+.privacy-notice details {
+    margin-top: 12px;
+}
+
+.privacy-notice summary {
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.privacy-notice summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.privacy-notice details p {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
 /* Mobile */
 
 @media (max-width: 650px) {

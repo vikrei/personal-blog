@@ -30,7 +30,7 @@
     >
         Edit Post
     </a>
-    
+
     <form
         class="post-actions"
         method="POST"
@@ -49,7 +49,6 @@
             Add Comment
         </button>
     </div>
-
     {% for comment in post.comments %}
     <article class="comment">
         <h3>{{ comment.title }}</h3>
@@ -59,14 +58,37 @@
     {% else %}
     <p>No comments yet.</p>
     {% endfor %}
-
     <form
     id="comment-form"
     class="comment-form hidden"
     method="POST"
-    action="{{ url_for('add_comment', post_id=post.id) }}"
-    >
-        <h3>Add a Comment</h3>
+    action="{{ url_for('add_comment', post_id=post.id) }}">
+
+    <h3>Add a Comment</h3>
+
+    <div class="privacy-notice">
+        <p class="privacy-notice-title" id="privacy-reminder">
+            🔒 A quick privacy reminder
+        </p>
+
+        <p>
+            Comments are visible to anyone who can access
+            this blog. Please avoid sharing real names,
+            addresses, phone numbers, or other sensitive
+            information.
+        </p>
+
+        <details>
+            <summary>Why does this matter?</summary>
+
+            <p>
+                Your comment is saved and displayed on this
+                post. Only share information you are
+                comfortable making visible to others.
+                Please respect other people's privacy too.
+            </p>
+        </details>
+    </div>
 
         <label for="comment-title">Title</label>
         <input
@@ -81,6 +103,7 @@
             id="comment-text"
             name="comment-text"
             rows="5"
+            aria-describedby="privacy-reminder"
             required
         ></textarea>
 
