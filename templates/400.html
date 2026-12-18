@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+
+{% block title %}Bad Request{% endblock %}
+
+{% block content %}
+
+<section class="form-page">
+    <p class="eyebrow">Error 400</p>
+
+    <h2>Please check your request</h2>
+
+    <p>{{ message }}</p>
+
+    <a class="back-link" href="{{ url_for('home') }}">
+        Back to home
+    </a>
+</section>
+
+{% endblock %}
