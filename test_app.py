@@ -397,5 +397,18 @@ class TestFlaskDatabase(unittest.TestCase):
 
         self.assertEqual(response.status_code, 405)
 
+    def test_comment_privacy_reminder(self):
+        response = self.client.get("/posts/1")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b"A quick privacy reminder",
+            response.data
+        )
+        self.assertIn(
+            b"Why does this matter?",
+            response.data
+        )
+        
 if __name__ == "__main__":
     unittest.main()
