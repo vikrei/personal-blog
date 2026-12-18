@@ -6,6 +6,7 @@ This is my project for the PRO1002 Backend Essentials course at Oslo Nye Fagskol
 The goal is to create a personal blogging application where users can read posts and leave comments. The project is being developed step by step as I progress through the course.
 
 
+
 ## Current Progress
 
 The application now uses Flask, Jinja2 and SQLite.
@@ -13,17 +14,20 @@ The application now uses Flask, Jinja2 and SQLite.
 Implemented features:
 - Display blog posts stored in SQLite.
 - Open individual blog posts with comments and tags.
-- Create new blog posts and comments.
+- Create, edit and delete blog posts.
+- Add comments to existing posts.
 - Filter posts by tags.
+- Display dynamic post and comment counts.
 - Store data between server restarts.
-- Handle invalid form submissions and missing posts.
+- Handle invalid form submissions.
+- Display custom error pages for HTTP 400 and 404.
 - Run automated tests using Python's unittest module.
 
-The database logic is separated into database.py.
-The SQL schema and example data are stored in database/setup.sql.
+The database logic is separated into `database.py`.
+The database schema and sample data are stored in `database/setup.sql`.
 
-Some final features, including post editing through the website
-and search, will be implemented in later stages.
+Future improvements include search, authentication and additional
+security measures.
 
 
 ## How to Run
@@ -141,11 +145,6 @@ Run all automated tests with:
 
 The tests use temporary databases and do not modify the local blog.db file.
 
-### Future Improvements
-
-Post editing, deleting posts through the website, search and additional security checks will be implemented later.
-
-
 ## Flask Routing
 
 The Flask application uses routes to connect URLs to Python functions.
@@ -157,6 +156,7 @@ The main routes are:
 - `/posts/new` - Displays the creation form and saves new posts.
 - `/posts/<int:post_id>/comments` - Saves a comment using POST.
 - `/posts/<int:post_id>/delete` - Deletes a post using POST.
+- `/posts/<int:post_id>/edit` - Displays and processes the edit form.
 
 Flask uses Jinja2 templates to display dynamic content from SQLite.
 
@@ -169,13 +169,16 @@ CSS and JavaScript are stored in the `static` folder.
 
 - `app.py` - Main Flask application and routes.
 - `templates/` - HTML templates rendered by Flask.
-  - `base.html` - Shared HTML layout used by other templates.
-  - `index.html` - Homepage with example blog posts.
-  - `post.html` - Individual blog post page.
-  - `create-post.html` - Form for creating new posts.
+    - `base.html` - Shared HTML layout used by other templates.
+    - `index.html` - Homepage with example blog posts.
+    - `post.html` - Individual blog post page.
+    - `create-post.html` - Form for creating new posts.
+    - `edit-post.html` - Form for editing an existing blog post.
+    - `400.html` - Custom bad request error page.
+    - `404.html` - Custom page not found error page.
 - `static/` - Static frontend files.
-  - `style.css` - Website styling.
-  - `script.js` - JavaScript interactivity.
+    - `style.css` - Website styling.
+    - `script.js` - JavaScript interactivity.
 - `modules.py` - BlogPost and Comment classes.
 - `python-practice.py` - Python fundamentals practice.
 - `test_blog.py` - Automated Python tests.
@@ -183,7 +186,7 @@ CSS and JavaScript are stored in the `static` folder.
 - `test_database.py` - Automated database tests.
 - `test_app.py` - Flask and SQLite integration tests.
 - `practice/` - Server-side learning exercises.
-  - `socket_server.py` - Basic socket and HTTP server practice.
+    - `socket_server.py` - Basic socket and HTTP server practice.
 - `backend-plan.md` - Planned backend routes and data structure.
 - `requirements.txt` - Python packages required for the project.
 - `README.md` - Project documentation.
