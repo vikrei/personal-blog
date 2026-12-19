@@ -45,6 +45,57 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual(len(database.get_posts_by_tag("Life")), 8)
         self.assertIsNone(database.get_post(999))
 
+    def test_existing_database_gets_image_alt_text_migration(self):
+        legacy_path = Path(self.temp_folder.name) / "legacy_blog.db"
+        connection = sqlite3.connect(legacy_path)
+        try:
+            connection.execute(
+                """
+                CREATE TABLE posts (
+                    id INTEGER PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    excerpt TEXT,
+                    published_at TEXT NOT NULL,
+                    updated_at TEXT,
+                    image_path TEXT
+                )
+                """
+            )
+            connection.execute(
+                """
+                INSERT INTO posts (
+                    id, title, content, excerpt, published_at, image_path
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    5,
+                    "How to Handle Exams Stress",
+                    "A starter post.",
+                    "A starter post.",
+                    "2026-12-18",
+                    "uploads/33dc774887e04b4083e674feb340465a.jpeg"
+                )
+            )
+            connection.commit()
+        finally:
+            connection.close()
+
+        original_path = database.DB_PATH
+        database.DB_PATH = legacy_path
+        legacy_key = str(legacy_path.resolve())
+        database._post_schema_ready.discard(legacy_key)
+        try:
+            post = database.get_post(5)
+        finally:
+            database.DB_PATH = original_path
+
+        self.assertEqual(
+            post["image_alt"],
+            "Watercolor painting of a yellow duck, a blue jellyfish, an "
+            "orange bird and a rainbow of colors."
+        )
+
     def test_post_crud(self):
         post_id = database.create_post(
             "Test Post",

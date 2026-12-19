@@ -9,7 +9,8 @@ CREATE TABLE posts (
     excerpt TEXT,
     published_at TEXT NOT NULL,
     updated_at TEXT,
-    image_path TEXT
+    image_path TEXT,
+    image_alt TEXT NOT NULL DEFAULT ''
 );
 
 -- Comments belonging to posts
@@ -60,6 +61,24 @@ INSERT INTO posts (id, title, content, excerpt, published_at, updated_at, image_
 (8, 'Upcoming Puppy', 'I am very happy to share that I am going to be a dog mom soon. My first dog is a family dog and he currently lives with my parents. I cannot imagine my life without a dog anymore, and after moving out I felt deeply lonely. So good news! I am getting a baby girl in January 2027! Her name is gonna be Lilou and she is a Chinese Crested Dog.', 'I am very happy to share that I am going to be a dog mom soon. My first dog is a family dog and he currently lives with my parents. I cannot imagine my life wit', '2026-12-19', NULL, 'uploads/06a0d72c52e9459eadad1646fb20afbc.jpg'),
 (9, 'Side Hustle', 'Since I am an online student, I miss having a good income. I worked two very physical and high-paced jobs before and it was simply so hard on me that I decided to learn something completely new. Still, I miss doing things with my hands. So this summer, 2026, I decided to make organic handmade scented candles, 100 pieces! They are intended for selling and I hope it will go well.', 'Since I am an online student, I miss having a good income. I worked two very physical and high-paced jobs before and it was simply so hard on me that I decided ', '2026-12-19', NULL, 'uploads/c4c97daf77284ed1907c61a658f38a79.jpg'),
 (10, 'Coloring Hobby', 'Another hobby of mine is coloring books. It is so relaxing! Sometimes when you don''t know what to draw, you can just color things. It is beyond genius.', 'Another hobby of mine is coloring books. It is so relaxing! Sometimes when you don''t know what to draw, you can just color things. It is beyond genius.', '2026-12-19', NULL, 'uploads/1ef0f30ab8e1473094e75da58ddac18b.jpg');
+
+UPDATE posts
+SET image_alt = CASE image_path
+    WHEN 'uploads/33dc774887e04b4083e674feb340465a.jpeg' THEN
+        'Watercolor painting of a yellow duck, a blue jellyfish, an orange bird and a rainbow of colors.'
+    WHEN 'uploads/0378ba4858ac4ed8b8534a00b26b9742.jpg' THEN
+        'A tabby cat looks at handmade blue pipe-cleaner flowers in a small vase.'
+    WHEN 'uploads/a081cc96a29140729b07b99a266a23c8.jpg' THEN
+        'A young girl in a light blue outfit stands on a shaded path in a park.'
+    WHEN 'uploads/06a0d72c52e9459eadad1646fb20afbc.jpg' THEN
+        'A small black-and-tan puppy sleeps curled up on a wooden floor.'
+    WHEN 'uploads/c4c97daf77284ed1907c61a658f38a79.jpg' THEN
+        'Four handmade candles in glass jars in cream, pink, peach and lavender.'
+    WHEN 'uploads/1ef0f30ab8e1473094e75da58ddac18b.jpg' THEN
+        'An open coloring book shows a brightly colored diner illustration on a blue cutting mat.'
+    ELSE image_alt
+END
+WHERE image_path IS NOT NULL;
 
 UPDATE posts SET excerpt = substr(content, 1, 150);
 

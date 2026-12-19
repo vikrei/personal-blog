@@ -4,8 +4,30 @@ from threading import Lock
 
 
 DB_PATH = Path(__file__).with_name("blog.db")
-_image_schema_ready = set()
+_post_schema_ready = set()
 _database_init_lock = Lock()
+_starter_image_alt_text = {
+    "uploads/33dc774887e04b4083e674feb340465a.jpeg": (
+        "Watercolor painting of a yellow duck, a blue jellyfish, an orange "
+        "bird and a rainbow of colors."
+    ),
+    "uploads/0378ba4858ac4ed8b8534a00b26b9742.jpg": (
+        "A tabby cat looks at handmade blue pipe-cleaner flowers in a small vase."
+    ),
+    "uploads/a081cc96a29140729b07b99a266a23c8.jpg": (
+        "A young girl in a light blue outfit stands on a shaded path in a park."
+    ),
+    "uploads/06a0d72c52e9459eadad1646fb20afbc.jpg": (
+        "A small black-and-tan puppy sleeps curled up on a wooden floor."
+    ),
+    "uploads/c4c97daf77284ed1907c61a658f38a79.jpg": (
+        "Four handmade candles in glass jars in cream, pink, peach and lavender."
+    ),
+    "uploads/1ef0f30ab8e1473094e75da58ddac18b.jpg": (
+        "An open coloring book shows a brightly colored diner illustration "
+        "on a blue cutting mat."
+    ),
+}
 
 
 def _initialize_database_if_missing():
@@ -28,18 +50,37 @@ def get_connection():
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
 
-    # Add the image column to existing local databases on first use.
+    # Add image columns to existing local databases on first use.
     db_key = str(DB_PATH.resolve())
     with _database_init_lock:
-        if db_key not in _image_schema_ready:
+        if db_key not in _post_schema_ready:
             columns = connection.execute("PRAGMA table_info(posts)").fetchall()
             if columns:
-                if not any(column["name"] == "image_path" for column in columns):
+                column_names = {column["name"] for column in columns}
+                if "image_path" not in column_names:
                     connection.execute(
                         "ALTER TABLE posts ADD COLUMN image_path TEXT"
                     )
-                    connection.commit()
-                _image_schema_ready.add(db_key)
+                if "image_alt" not in column_names:
+                    connection.execute(
+                        "ALTER TABLE posts ADD COLUMN image_alt TEXT NOT NULL DEFAULT ''"
+                    )
+                    for image_path, alt_text in _starter_image_alt_text.items():
+                        connection.execute(
+                            """
+                            UPDATE posts SET image_alt = ?
+                            WHERE image_path = ? AND image_alt = ''
+                            """,
+                            (alt_text, image_path)
+                        )
+                    connection.execute(
+                        """
+                        UPDATE posts SET image_alt = title
+                        WHERE image_path IS NOT NULL AND image_alt = ''
+                        """
+                    )
+                connection.commit()
+                _post_schema_ready.add(db_key)
 
     return connection
 
@@ -141,26 +182,44 @@ def get_posts_by_tag(tag_name):
 # CREATE, UPDATE and DELETE blog posts
 #######################################
 
-def create_post(title, content, excerpt, published_at, image_path=None):
+def create_post(
+    title,
+    content,
+    excerpt,
+    published_at,
+    image_path=None,
+    image_alt=""
+):
     return _write(
         """
-        INSERT INTO posts (title, content, excerpt, published_at, image_path)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO posts (
+            title, content, excerpt, published_at, image_path, image_alt
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
         """,
-        (title, content, excerpt, published_at, image_path),
+        (title, content, excerpt, published_at, image_path, image_alt),
         return_id=True
     )
 
 
-def update_post(post_id, title, content, excerpt, updated_at, image_path=None):
+def update_post(
+    post_id,
+    title,
+    content,
+    excerpt,
+    updated_at,
+    image_path=None,
+    image_alt=None
+):
     return _write(
         """
         UPDATE posts
         SET title = ?, content = ?, excerpt = ?, updated_at = ?,
-            image_path = COALESCE(?, image_path)
+            image_path = COALESCE(?, image_path),
+            image_alt = COALESCE(?, image_alt)
         WHERE id = ?
         """,
-        (title, content, excerpt, updated_at, image_path, post_id)
+        (title, content, excerpt, updated_at, image_path, image_alt, post_id)
     )
 
 

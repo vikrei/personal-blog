@@ -180,6 +180,13 @@ def edit_post(post_id):
         title = request.form.get("post-title", "").strip()
         content = request.form.get("post-body", "").strip()
         raw_tags = request.form.get("post-tags", "")
+        image_file = request.files.get("post-image")
+        has_new_image = bool(image_file and image_file.filename)
+        remove_image = request.form.get("remove-image") == "on"
+        image_alt = request.form.get(
+            "post-image-alt",
+            row["image_alt"] or title
+        ).strip()
 
         tags = list(dict.fromkeys(
             tag.strip()
@@ -191,6 +198,7 @@ def edit_post(post_id):
             post_data["title"] = title
             post_data["content"] = content
             post_data["tags"] = tags
+            post_data["image_alt"] = image_alt
 
             return render_template(
                 "edit-post.html",
@@ -198,22 +206,46 @@ def edit_post(post_id):
                 error="Please enter a title and post content."
             ), 400
 
+        if has_new_image and not image_alt:
+            post_data["image_alt"] = image_alt
+            return render_template(
+                "edit-post.html",
+                post=post_data,
+                error="Add a description for the new photo."
+            ), 400
+
+        if (
+            row["image_path"]
+            and not has_new_image
+            and not remove_image
+            and not image_alt
+        ):
+            post_data["image_alt"] = image_alt
+            return render_template(
+                "edit-post.html",
+                post=post_data,
+                error="Add a description for the post photo or remove it."
+            ), 400
+
         try:
-            new_image_path = save_post_image(request.files.get("post-image"))
+            new_image_path = save_post_image(image_file)
         except ValueError as error:
             post_data["title"] = title
             post_data["content"] = content
             post_data["tags"] = tags
+            post_data["image_alt"] = image_alt
             return render_template(
                 "edit-post.html",
                 post=post_data,
                 error=str(error)
             ), 400
 
-        remove_image = request.form.get("remove-image") == "on"
         image_path = new_image_path
         if image_path is None and remove_image:
             image_path = ""
+            image_alt = ""
+        elif image_path is None and not row["image_path"]:
+            image_alt = ""
 
         database.update_post(
             post_id,
@@ -221,7 +253,8 @@ def edit_post(post_id):
             content,
             make_excerpt(content),
             date.today().isoformat(),
-            image_path
+            image_path,
+            image_alt
         )
 
         database.replace_post_tags(post_id, tags)
@@ -240,6 +273,9 @@ def create_post():
         title = request.form.get("post-title", "").strip()
         content = request.form.get("post-body", "").strip()
         raw_tags = request.form.get("post-tags", "")
+        image_file = request.files.get("post-image")
+        has_new_image = bool(image_file and image_file.filename)
+        image_alt = request.form.get("post-image-alt", "").strip()
 
         if not title or not content:
             return render_template(
@@ -248,8 +284,15 @@ def create_post():
                 form_data=request.form
             ), 400
 
+        if has_new_image and not image_alt:
+            return render_template(
+                "create-post.html",
+                error="Add a description for the photo.",
+                form_data=request.form
+            ), 400
+
         try:
-            image_path = save_post_image(request.files.get("post-image"))
+            image_path = save_post_image(image_file)
         except ValueError as error:
             return render_template(
                 "create-post.html",
@@ -264,7 +307,8 @@ def create_post():
             content,
             excerpt,
             date.today().isoformat(),
-            image_path
+            image_path,
+            image_alt if image_path else ""
         )
 
         tags = list(dict.fromkeys(
