@@ -49,6 +49,15 @@ class TestFlaskDatabase(unittest.TestCase):
             response.data
         )
 
+    def test_login_routes_are_removed(self):
+        self.assertEqual(self.client.get("/login").status_code, 404)
+        self.assertEqual(self.client.post("/logout").status_code, 404)
+
+    def test_post_and_comment_management_routes_are_public(self):
+        self.assertEqual(self.client.get("/posts/new").status_code, 200)
+        self.assertEqual(self.client.get("/posts/1/edit").status_code, 200)
+        self.assertEqual(self.client.get("/comments/1/edit").status_code, 200)
+
     def test_excerpt_uses_first_paragraph_and_maximum_150_characters(self):
         first_paragraph = "A" * 170
         content = first_paragraph + "\n\nThis second paragraph must not appear."
@@ -66,6 +75,22 @@ class TestFlaskDatabase(unittest.TestCase):
         self.assertIn(b'href="/tags/Life"', response.data)
         self.assertIn(b"Learning to Slow Down", response.data)
         self.assertNotIn(b"Why I Started Keeping Notes Again", response.data)
+
+    def test_starter_photos_have_descriptive_alt_text(self):
+        homepage = self.client.get("/")
+
+        self.assertIn(
+            b'alt="Watercolor painting of a yellow duck, a blue jellyfish, an orange bird and a rainbow of colors."',
+            homepage.data
+        )
+        self.assertIn(b'href="#main-content">Skip to main content</a>', homepage.data)
+        self.assertIn(b'<main id="main-content" tabindex="-1">', homepage.data)
+
+        post_page = self.client.get("/posts/5")
+        self.assertIn(
+            b'alt="Watercolor painting of a yellow duck, a blue jellyfish, an orange bird and a rainbow of colors."',
+            post_page.data
+        )
 
     def test_create_post(self):
         response = self.client.post(
@@ -277,6 +302,7 @@ class TestFlaskDatabase(unittest.TestCase):
                         "post-title": "Photo Upload Test",
                         "post-body": "A post with a photo.",
                         "post-tags": "Photos",
+                        "post-image-alt": "A tabby cat looks at handmade blue flowers.",
                         "post-image": (BytesIO(photo.read()), "cover.jpg")
                     },
                     follow_redirects=True
@@ -290,6 +316,10 @@ class TestFlaskDatabase(unittest.TestCase):
                 if post["title"] == "Photo Upload Test"
             )
             self.assertTrue(post["image_path"].startswith("uploads/"))
+            self.assertEqual(
+                post["image_alt"],
+                "A tabby cat looks at handmade blue flowers."
+            )
             saved_photo = static_folder / post["image_path"]
             self.assertTrue(saved_photo.is_file())
 
@@ -301,6 +331,26 @@ class TestFlaskDatabase(unittest.TestCase):
             self.assertEqual(photo_response.status_code, 200)
             photo_response.close()
 
+    def test_photo_upload_requires_alt_text(self):
+        before = len(database.get_all_posts())
+
+        response = self.client.post(
+            "/posts/new",
+            data={
+                "post-title": "Photo Without Description",
+                "post-body": "The photo description should be required.",
+                "post-tags": "Photos",
+                "post-image": (
+                    BytesIO(b"\xff\xd8\xff" + b"valid test image"),
+                    "photo.jpg"
+                )
+            }
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Add a description for the photo", response.data)
+        self.assertEqual(len(database.get_all_posts()), before)
+
     def test_invalid_photo_upload_is_rejected(self):
         before = len(database.get_all_posts())
 
@@ -310,6 +360,7 @@ class TestFlaskDatabase(unittest.TestCase):
                 "post-title": "Invalid Photo Test",
                 "post-body": "This should not be saved.",
                 "post-tags": "",
+                "post-image-alt": "An invalid image file.",
                 "post-image": (BytesIO(b"not an image"), "cover.png")
             }
         )
@@ -325,6 +376,7 @@ class TestFlaskDatabase(unittest.TestCase):
                 "post-title": "Large Photo Test",
                 "post-body": "This image is too large.",
                 "post-tags": "",
+                "post-image-alt": "A large image.",
                 "post-image": (
                     BytesIO(b"x" * (8 * 1024 * 1024 + 1)),
                     "large.jpg"
@@ -347,7 +399,8 @@ class TestFlaskDatabase(unittest.TestCase):
             database.get_post(1)["content"],
             database.get_post(1)["excerpt"],
             "2026-12-19",
-            "uploads/original.png"
+            "uploads/original.png",
+            "An original post image."
         )
 
         sample_photo = (
@@ -365,6 +418,7 @@ class TestFlaskDatabase(unittest.TestCase):
                         "post-title": "Updated Photo Post",
                         "post-body": "Updated content.",
                         "post-tags": "Life",
+                        "post-image-alt": "A tabby cat looks at handmade blue flowers.",
                         "post-image": (BytesIO(photo.read()), "replacement.jpg")
                     }
                 )
@@ -374,6 +428,10 @@ class TestFlaskDatabase(unittest.TestCase):
             self.assertNotEqual(
                 replaced_post["image_path"],
                 "uploads/original.png"
+            )
+            self.assertEqual(
+                replaced_post["image_alt"],
+                "A tabby cat looks at handmade blue flowers."
             )
             self.assertTrue(original_photo.is_file())
             self.assertTrue((static_folder / replaced_post["image_path"]).is_file())
@@ -390,6 +448,7 @@ class TestFlaskDatabase(unittest.TestCase):
 
         self.assertEqual(remove_response.status_code, 302)
         self.assertEqual(database.get_post(1)["image_path"], "")
+        self.assertEqual(database.get_post(1)["image_alt"], "")
 
     def test_navigation_links(self):
         response = self.client.get("/")

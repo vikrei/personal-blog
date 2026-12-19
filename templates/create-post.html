@@ -6,10 +6,10 @@
 {% block content %}
 <section class="form-page">
     <p class="eyebrow">New entry</p>
-    <h2>Create a New Post</h2>
+    <h1>Create a New Post</h1>
 
     {% if error %}
-    <p class="form-help">{{ error }}</p>
+    <p class="form-error" role="alert" tabindex="-1">{{ error }}</p>
     {% endif %}
     
     <form
@@ -43,8 +43,24 @@
             id="post-image"
             name="post-image"
             accept="image/jpeg,image/png,image/webp"
+            aria-describedby="post-image-help"
         >
-        <p class="form-help">JPG, PNG, or WebP. Maximum file size: 8 MB.</p>
+        <p class="form-help" id="post-image-help">
+            JPG, PNG, or WebP. Maximum file size: 8 MB.
+        </p>
+
+        <label for="post-image-alt">Photo description</label>
+        <input
+            type="text"
+            id="post-image-alt"
+            name="post-image-alt"
+            value="{{ form_data.get('post-image-alt', '') if form_data else '' }}"
+            aria-describedby="post-image-alt-help"
+            maxlength="500"
+        >
+        <p class="form-help" id="post-image-alt-help">
+            Describe what the photo shows. Required when you add a photo.
+        </p>
 
         <label for="post-tags">Tags</label>
         <input
@@ -53,9 +69,10 @@
             name="post-tags"
             value="{{ form_data.get('post-tags', '') if form_data else '' }}"
             placeholder="life, thoughts, creativity"
+            aria-describedby="post-tags-help"
         >
 
-        <p class="form-help">Separate tags with commas.</p>
+        <p class="form-help" id="post-tags-help">Separate tags with commas.</p>
 
         <div class="form-actions">
             <a class="cancel-link" href="{{ url_for('home') }}">Cancel</a>

@@ -9,9 +9,9 @@
         ← Back to all posts
     </a>
 
-    <p class="post-date">{{ post.date }}</p>
+    <time class="post-date" datetime="{{ post.date }}">{{ post.date }}</time>
 
-    <h2>{{ post.title }}</h2>
+    <h1>{{ post.title }}</h1>
 
     <div class="tags">
         {% for tag in post.tags %}
@@ -23,7 +23,7 @@
     <figure class="post-image-frame">
         <img
             src="{{ url_for('static', filename=post.image_path) }}"
-            alt="{{ post.title }}"
+            alt="{{ post.image_alt or post.title }}"
         >
     </figure>
     {% endif %}
@@ -50,18 +50,23 @@
     </form>
 </article>
 
-<section class="comments-section">
+<section class="comments-section" aria-labelledby="comments-heading">
     <div class="section-heading">
-        <h2>Comments ({{ post.comments|length }})</h2>
+        <h2 id="comments-heading">Comments ({{ post.comments|length }})</h2>
 
-        <button id="toggle-comment-form" type="button">
+        <button
+            id="toggle-comment-form"
+            type="button"
+            aria-controls="comment-form"
+            aria-expanded="false"
+        >
             Add Comment
         </button>
     </div>
     {% for comment in post.comments %}
     <article class="comment">
         <h3>{{ comment.title }}</h3>
-        <p class="post-date">{{ comment.date }}</p>
+        <time class="post-date" datetime="{{ comment.date }}">{{ comment.date }}</time>
         <p>{{ comment.text }}</p>
         <div class="comment-actions">
             <a
@@ -93,11 +98,11 @@
     <h3>Add a Comment</h3>
 
     <div class="privacy-notice">
-        <p class="privacy-notice-title" id="privacy-reminder">
+        <p class="privacy-notice-title">
             🔒 A quick privacy reminder
         </p>
 
-        <p>
+        <p id="privacy-reminder">
             Comments are visible to anyone who can access
             this blog. Please avoid sharing real names,
             addresses, phone numbers, or other sensitive
