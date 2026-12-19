@@ -14,6 +14,7 @@ class BlogPost:
     def has_tag(self, tag):
         return tag in self.tags
 
+
 class Comment:
     def __init__(self, author, text):
         self.author = author
@@ -22,5 +23,3 @@ class Comment:
     def display_comment(self):
         print(f"Author: {self.author}")
         print(f"Text: {self.text}")
-
-        

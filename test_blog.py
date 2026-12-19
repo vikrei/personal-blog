@@ -1,4 +1,3 @@
-
 import unittest
 from modules import BlogPost
 

@@ -1,4 +1,3 @@
-
 import socket
 
 host = "127.0.0.1"
@@ -11,7 +10,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
     print(f"Server is running at http://{host}:{port}")
 
     while True:
-        connection, address = server.accept()
+        connection, _address = server.accept()
 
         with connection:
             request = connection.recv(4096)
@@ -31,5 +30,4 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
                 b"Connection: close\r\n"
                 b"\r\n" + body
             )
-
             connection.sendall(response)

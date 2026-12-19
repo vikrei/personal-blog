@@ -63,7 +63,8 @@ def get_connection():
                     )
                 if "image_alt" not in column_names:
                     connection.execute(
-                        "ALTER TABLE posts ADD COLUMN image_alt TEXT NOT NULL DEFAULT ''"
+                        "ALTER TABLE posts ADD COLUMN image_alt "
+                        "TEXT NOT NULL DEFAULT ''"
                     )
                     for image_path, alt_text in _starter_image_alt_text.items():
                         connection.execute(
@@ -83,6 +84,7 @@ def get_connection():
                 _post_schema_ready.add(db_key)
 
     return connection
+
 
 def _fetch_all(query, parameters=()):
     connection = get_connection()
@@ -260,6 +262,7 @@ def delete_comment(comment_id):
         "DELETE FROM comments WHERE id = ?",
         (comment_id,)
     )
+
 
 def save_post_tags(post_id, tag_names):
     connection = get_connection()

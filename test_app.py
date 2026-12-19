@@ -1,4 +1,3 @@
-
 from io import BytesIO
 import sqlite3
 import tempfile
@@ -78,19 +77,17 @@ class TestFlaskDatabase(unittest.TestCase):
 
     def test_starter_photos_have_descriptive_alt_text(self):
         homepage = self.client.get("/")
+        watercolor_alt = (
+            'alt="Watercolor painting of a yellow duck, a blue jellyfish, '
+            'an orange bird and a rainbow of colors."'
+        ).encode()
 
-        self.assertIn(
-            b'alt="Watercolor painting of a yellow duck, a blue jellyfish, an orange bird and a rainbow of colors."',
-            homepage.data
-        )
+        self.assertIn(watercolor_alt, homepage.data)
         self.assertIn(b'href="#main-content">Skip to main content</a>', homepage.data)
         self.assertIn(b'<main id="main-content" tabindex="-1">', homepage.data)
 
         post_page = self.client.get("/posts/5")
-        self.assertIn(
-            b'alt="Watercolor painting of a yellow duck, a blue jellyfish, an orange bird and a rainbow of colors."',
-            post_page.data
-        )
+        self.assertIn(watercolor_alt, post_page.data)
 
     def test_create_post(self):
         response = self.client.post(
@@ -257,7 +254,7 @@ class TestFlaskDatabase(unittest.TestCase):
             len(database.get_comments(1)),
             before
         )
-    
+
     def test_create_post_page(self):
         response = self.client.get("/posts/new")
 
@@ -483,7 +480,7 @@ class TestFlaskDatabase(unittest.TestCase):
                     0
                 )
                 response.close()
-    
+
     def test_dynamic_post_count(self):
         response = self.client.get("/")
 

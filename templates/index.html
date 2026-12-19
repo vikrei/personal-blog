@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Personal Blog{% endblock %}
@@ -21,16 +20,18 @@
         <h2 id="posts-heading">Posts tagged "{{ selected_tag }}"</h2>
         <a href="{{ url_for('home') }}">Show all posts</a>
         {% else %}
-            <h2 id="posts-heading">Latest Posts</h2>
+        <h2 id="posts-heading">Latest Posts</h2>
         {% endif %}
     </div>
 
     <p class="post-date">
-    Showing {{ posts|length }} {{ 'post' if posts|length == 1 else 'posts' }}
+        Showing {{ posts|length }} {{ 'post' if posts|length == 1 else 'posts' }}
     </p>
 
     {% for post in posts %}
-    <article class="post-card{% if post.image_path %} post-card-with-image{% endif %}">
+    <article
+        class="post-card{% if post.image_path %} post-card-with-image{% endif %}"
+    >
         <div class="post-card-layout">
             {% if post.image_path %}
             <a
@@ -46,19 +47,25 @@
             {% endif %}
 
             <div class="post-card-content">
-                <time class="post-date" datetime="{{ post.date }}">{{ post.date }}</time>
+                <time class="post-date" datetime="{{ post.date }}">
+                    {{ post.date }}
+                </time>
                 <h2>{{ post.title }}</h2>
                 <p>{{ post.excerpt }}</p>
 
                 <div class="tags">
                     {% for tag in post.tags %}
-            <a href="{{ url_for('tag_page', tag_name=tag) }}">{{ tag }}</a>
+                    <a href="{{ url_for('tag_page', tag_name=tag) }}">
+                        {{ tag }}
+                    </a>
                     {% endfor %}
                 </div>
 
-                <a class="read-more"
-                   href="{{ url_for('post', post_id=post.id) }}"
-                   aria-label="Read more about {{ post.title }}">
+                <a
+                    class="read-more"
+                    href="{{ url_for('post', post_id=post.id) }}"
+                    aria-label="Read more about {{ post.title }}"
+                >
                     Read more →
                 </a>
             </div>
@@ -72,6 +79,6 @@
             <p>No posts yet.</p>
         {% endif %}
     {% endfor %}
-    
+
 </section>
 {% endblock %}

@@ -1,4 +1,3 @@
-
 const toggleButton = document.querySelector("#toggle-comment-form");
 const commentForm = document.querySelector("#comment-form");
 

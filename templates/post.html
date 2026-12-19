@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }}{% endblock %}
@@ -33,6 +32,7 @@
         <p>{{ paragraph }}</p>
         {% endfor %}
     </div>
+
     <a
         class="back-link"
         href="{{ url_for('edit_post', post_id=post.id) }}"
@@ -63,10 +63,13 @@
             Add Comment
         </button>
     </div>
+
     {% for comment in post.comments %}
     <article class="comment">
         <h3>{{ comment.title }}</h3>
-        <time class="post-date" datetime="{{ comment.date }}">{{ comment.date }}</time>
+        <time class="post-date" datetime="{{ comment.date }}">
+            {{ comment.date }}
+        </time>
         <p>{{ comment.text }}</p>
         <div class="comment-actions">
             <a
@@ -89,42 +92,44 @@
     {% else %}
     <p>No comments yet.</p>
     {% endfor %}
+
     <form
-    id="comment-form"
-    class="comment-form hidden"
-    method="POST"
-    action="{{ url_for('add_comment', post_id=post.id) }}">
+        id="comment-form"
+        class="comment-form hidden"
+        method="POST"
+        action="{{ url_for('add_comment', post_id=post.id) }}"
+    >
 
-    <h3>Add a Comment</h3>
+        <h3>Add a Comment</h3>
 
-    <div class="privacy-notice">
-        <p class="privacy-notice-title">
-            🔒 A quick privacy reminder
-        </p>
-
-        <p id="privacy-reminder">
-            Comments are visible to anyone who can access
-            this blog. Please avoid sharing real names,
-            addresses, phone numbers, or other sensitive
-            information.
-        </p>
-
-        <details>
-            <summary>Why does this matter?</summary>
-
-            <p>
-                Your comment is saved and displayed on this
-                post. Only share information you are
-                comfortable making visible to others.
-                Please respect other people's privacy too.
+        <div class="privacy-notice">
+            <p class="privacy-notice-title">
+                🔒 A quick privacy reminder
             </p>
-        </details>
-        <p class="privacy-guidelines-link">
-            <a href="{{ url_for('guidelines') }}">
-                Read our full Privacy &amp; Community Guidelines
-            </a>
-        </p>
-    </div>
+
+            <p id="privacy-reminder">
+                Comments are visible to anyone who can access
+                this blog. Please avoid sharing real names,
+                addresses, phone numbers, or other sensitive
+                information.
+            </p>
+
+            <details>
+                <summary>Why does this matter?</summary>
+
+                <p>
+                    Your comment is saved and displayed on this
+                    post. Only share information you are
+                    comfortable making visible to others.
+                    Please respect other people's privacy too.
+                </p>
+            </details>
+            <p class="privacy-guidelines-link">
+                <a href="{{ url_for('guidelines') }}">
+                    Read our full Privacy &amp; Community Guidelines
+                </a>
+            </p>
+        </div>
 
         <label for="comment-title">Title</label>
         <input

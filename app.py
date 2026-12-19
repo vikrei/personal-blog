@@ -1,4 +1,3 @@
-
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
@@ -9,7 +8,7 @@ from flask import (
     redirect,
     render_template,
     request,
-    url_for
+    url_for,
 )
 from werkzeug.utils import secure_filename
 
@@ -52,6 +51,7 @@ def save_post_image(file):
 @app.route("/guidelines")
 def guidelines():
     return render_template("guidelines.html")
+
 
 # Error handling
 @app.errorhandler(400)
@@ -265,6 +265,7 @@ def edit_post(post_id):
         "edit-post.html",
         post=post_data
     )
+
 
 # Display form and save new blog post
 @app.route("/posts/new", methods=["GET", "POST"])

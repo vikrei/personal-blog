@@ -180,16 +180,6 @@ main {
     margin-bottom: 8px;
 }
 
-.post-card h2 {
-    margin: 0 0 12px;
-    font-size: 30px;
-    font-weight: 500;
-}
-
-.post-card > p {
-    max-width: 680px;
-}
-
 .tags {
     display: flex;
     gap: 8px;
@@ -218,10 +208,6 @@ main {
     font-weight: 600;
 }
 
-.read-more:hover {
-    text-decoration: underline;
-}
-
 /* Footer */
 
 footer {
@@ -244,11 +230,6 @@ footer {
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 3px;
-}
-
-.back-link:hover,
-.edit-link:hover {
-    text-decoration: underline;
 }
 
 .single-post h1 {
@@ -459,13 +440,7 @@ textarea::placeholder {
     width: min(100%, 240px);
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    overflow: hidden;
     border-radius: 8px;
-}
-
-#post-form input:focus-visible,
-#post-form textarea:focus-visible {
-    outline-color: var(--focus);
 }
 
 #post-form textarea {
@@ -531,11 +506,6 @@ textarea::placeholder {
     color: var(--accent);
     font-weight: 600;
     cursor: pointer;
-}
-
-.privacy-notice summary:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 4px;
 }
 
 .privacy-notice details p {
@@ -627,18 +597,10 @@ footer p {
     color: var(--text);
 }
 
-.footer-link:focus-visible {
-    outline-color: var(--focus);
-}
-
 .privacy-guidelines-link a {
     color: var(--accent);
     font-weight: 600;
     text-underline-offset: 3px;
-}
-
-.privacy-guidelines-link a:focus-visible {
-    outline-color: var(--focus);
 }
 
 /* Mobile */
@@ -663,10 +625,6 @@ footer p {
         padding: 45px 0 65px;
     }
 
-    .post-card h2 {
-        font-size: 25px;
-    }
-
     .post-card-with-image .post-card-layout {
         grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
         gap: 16px;
@@ -675,6 +633,7 @@ footer p {
     .post-card-content h2 {
         font-size: 23px;
     }
+
     .guidelines-page {
         padding: 30px 0 60px;
     }

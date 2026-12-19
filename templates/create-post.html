@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Create New Post{% endblock %}
@@ -11,12 +10,12 @@
     {% if error %}
     <p class="form-error" role="alert" tabindex="-1">{{ error }}</p>
     {% endif %}
-    
+
     <form
-    id="post-form"
-    method="POST"
-    action="{{ url_for('create_post') }}"
-    enctype="multipart/form-data"
+        id="post-form"
+        method="POST"
+        action="{{ url_for('create_post') }}"
+        enctype="multipart/form-data"
     >
         <label for="post-title">Title</label>
         <input
