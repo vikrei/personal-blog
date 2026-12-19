@@ -5,10 +5,10 @@
 {% block content %}
 <section class="form-page">
     <p class="eyebrow">Edit comment</p>
-    <h2>Update Your Comment</h2>
+    <h1>Update Your Comment</h1>
 
     {% if error %}
-    <p class="form-help">{{ error }}</p>
+    <p class="form-error" role="alert" tabindex="-1">{{ error }}</p>
     {% endif %}
 
     <form

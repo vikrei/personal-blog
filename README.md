@@ -16,6 +16,7 @@ Implemented features:
 - Open individual blog posts with comments and tags.
 - Create, edit and delete blog posts.
 - Upload a JPG, PNG, or WebP photo with a post (up to 8 MB).
+- Add a text description for each uploaded photo for screen readers.
 - Show post photos in fixed horizontal 4:3 frames on post pages and homepage
   previews.
 - Add comments to existing posts.
@@ -25,20 +26,23 @@ Implemented features:
 - Store data between server restarts.
 - Handle invalid form submissions.
 - Display custom error pages for HTTP 400, 404 and 413.
+- Support keyboard skip navigation, visible focus, descriptive image text and
+  screen-reader announcements for form errors and expandable comment forms.
 - Run automated tests using Python's unittest module.
 
 The database logic is separated into `database.py`.
 The database schema and sample data are stored in `database/setup.sql`.
 
-Future improvements include search, authentication and additional
-security measures.
+Future improvements include search, user accounts and additional security measures.
 
 ## Known Limitations
 
-- The application has no accounts, access control or CSRF protection. Anyone
-  with access to the site can create, edit or delete posts and submit comments.
-- Comments and posts are not tied to user accounts. Anyone with access can
-  edit or delete them.
+- The application has no user accounts or access control. Anyone who can access
+  it can create, edit or delete posts and comments.
+- Comment authorship is not tracked, so comments cannot be tied to individual
+  commenters.
+- Forms do not include CSRF protection. This project is intended as a local
+  coursework demonstration.
 
 
 ## How to Run
